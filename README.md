@@ -554,7 +554,7 @@ PowerShell process, then activate:
 
 ``` powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
 You can also run commands using `.\.venv\Scripts\python.exe` without
