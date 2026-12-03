@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FitFlow — Professional Fitness Analytics & Health Data Pipeline">
+    <title>FitFlow — Fitness Analytics & Data Pipeline</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <div class="brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                </div>
+                <div class="brand-info">
+                    <span class="brand-title">FitFlow</span>
+                    <span class="brand-subtitle">Fitness Data Pipeline</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Core Navigation</div>
+                
+                <a href="#overview" class="nav-item active" id="navOverview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Overview</span>
+                </a>
+
+                <a href="#overview" class="nav-item" id="navActivity" onclick="handleNavMyActivity()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M18 20V10"></path>
+                        <path d="M12 20V4"></path>
+                        <path d="M6 20v-6"></path>
+                    </svg>
+                    <span>My Activity</span>
+                    <span class="nav-badge" style="background-color: var(--color-success-subtle); color: var(--color-success); border-color: var(--color-success);">Phase 2</span>
+                </a>
+
+                <a href="#analyticsSection" class="nav-item" id="navAnalytics" onclick="navigateToSection('analyticsSection')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Analytics & Reports</span>
+                    <span class="nav-badge" style="background-color: var(--color-success-subtle); color: var(--color-success); border-color: var(--color-success);">Phase 3</span>
+                </a>
+
+                <a href="#goalsSection" class="nav-item" id="navGoals" onclick="navigateToSection('goalsSection')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="6"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                    </svg>
+                    <span>Fitness Goals</span>
+                    <span class="nav-badge" style="background-color: var(--color-success-subtle); color: var(--color-success); border-color: var(--color-success);">Phase 3</span>
+                </a>
+
+                <a href="#achievementsSection" class="nav-item" id="navAchievements" onclick="navigateToSection('achievementsSection')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span>Achievements</span>
+                    <span class="nav-badge" style="background-color: var(--color-success-subtle); color: var(--color-success); border-color: var(--color-success);">Phase 3</span>
+                </a>
+
+                <a href="#pipelineSection" class="nav-item" id="navPipeline" onclick="navigateToSection('pipelineSection')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    <span>Data Pipeline</span>
+                    <span class="nav-badge" style="background-color: var(--color-success-subtle); color: var(--color-success); border-color: var(--color-success);">Phase 4</span>
+                </a>
+
+                <a href="#monitoringSection" class="nav-item" id="navMonitoring" onclick="navigateToSection('monitoringSection')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                    <span>Data Quality &amp; Scheduler</span>
+                    <span class="nav-badge" style="background-color: var(--color-primary-subtle); color: var(--color-primary); border-color: var(--color-primary);">Phase 5</span>
+                </a>
+
+                <a href="#recordsSection" class="nav-item" id="navRecords">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>Data Records</span>
+                </a>
+
+                <div class="nav-section-title">System & Settings</div>
+
+                <a href="#architecture" class="nav-item" id="navArchitecture" onclick="openArchitectureModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span>System Architecture</span>
+                    <span class="nav-badge">Phase 5</span>
+                </a>
+
+                <a href="#settings" class="nav-item" id="navSettings" onclick="openSettingsModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>API Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status-indicator">
+                    <span class="status-dot offline" id="sidebarStatusDot"></span>
+                    <span id="sidebarStatusText">Checking API...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN VIEW WRAPPER -->
+        <div class="app-main-wrapper">
+            <!-- TOPBAR -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="page-breadcrumb">
+                        <span>FitFlow</span>
+                        <span>/</span>
+                        <h1 class="page-title">Overview Dashboard</h1>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Date Selector -->
+                    <div class="date-controls">
+                        <label for="currentDateInput" style="font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase;">Date:</label>
+                        <input type="date" id="currentDateInput" class="date-input" title="Filter activity date">
+                        <button type="button" class="btn-today" id="btnSetToday" title="Jump to today's date">Today</button>
+                    </div>
+
+                    <!-- Primary Action -->
+                    <button type="button" class="btn btn-primary btn-sm" id="btnQuickLog" onclick="focusLogForm()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Log Activity</span>
+                    </button>
+
+                    <!-- User Profile Area -->
+                    <div class="user-profile-pill" id="userProfilePill">
+                        <div class="user-avatar" id="topbarAvatar">GU</div>
+                        <div class="user-info">
+                            <span class="user-name" id="topbarUserName">Guest User</span>
+                            <span class="user-role" id="topbarUserRole">Not Signed In</span>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="btnTopAuth" onclick="openAuthModal('login')">
+                            Sign In
+                        </button>
+                        <button type="button" class="btn-logout" id="btnTopLogout" onclick="handleLogout()" style="display: none;" title="Sign out of current session">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD CONTENT -->
+            <main class="dashboard-content" id="overview">
+                <!-- Unauthenticated Callout Banner -->
+                <div id="unauthBanner" class="auth-callout-banner" style="display: none;">
+                    <div class="auth-callout-text">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary); flex-shrink: 0;">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span><strong>Authentication Required:</strong> Please sign in or create an account to record your metrics and view your private fitness analytics.</span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openAuthModal('register')">Create Account</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Sign In</button>
+                    </div>
+                </div>
+
+                <!-- Overview Banner -->
+                <section class="overview-banner">
+                    <div class="banner-text">
+                        <h2 id="bannerHeading">Daily Fitness Overview</h2>
+                        <p id="bannerSubtext">Viewing metrics and health progress for selected date.</p>
+                    </div>
+                    <div class="banner-actions">
+                        <span class="table-badge badge-neutral" id="dateStatusBadge">
+                            <span class="status-dot online" style="width: 6px; height: 6px;"></span>
+                            <span id="dateStatusLabel">Loading...</span>
+                        </span>
+                        <button class="btn btn-secondary btn-sm" id="btnRefreshAll" onclick="refreshDashboardData()">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 4v6h-6"></path>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4 PRIMARY METRIC CARDS -->
+                <section class="metrics-grid" aria-label="Daily Fitness Key Performance Indicators">
+                    <!-- Daily Steps -->
+                    <div class="metric-card" id="cardSteps">
+                        <div class="metric-header">
+                            <span class="metric-title">Daily Steps</span>
+                            <div class="metric-icon-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value-wrap">
+                                <span class="metric-value" id="valSteps">0</span>
+                                <span class="metric-unit">steps</span>
+                            </div>
+                        </div>
+                        <div class="goal-progress-wrap">
+                            <div class="goal-progress-meta">
+                                <span>Goal: 10,000 steps</span>
+                                <span class="goal-percent" id="pctSteps">0%</span>
+                            </div>
+                            <div class="goal-progress-bar">
+                                <div class="goal-progress-fill" id="barSteps" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Calories -->
+                    <div class="metric-card" id="cardCalories">
+                        <div class="metric-header">
+                            <span class="metric-title">Calories Burned</span>
+                            <div class="metric-icon-wrap" style="color: var(--color-warning); background-color: var(--color-warning-subtle);">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value-wrap">
+                                <span class="metric-value" id="valCalories">0</span>
+                                <span class="metric-unit">kcal</span>
+                            </div>
+                        </div>
+                        <div class="goal-progress-wrap">
+                            <div class="goal-progress-meta">
+                                <span>Goal: 2,500 kcal</span>
+                                <span class="goal-percent" id="pctCalories" style="color: var(--color-warning);">0%</span>
+                            </div>
+                            <div class="goal-progress-bar">
+                                <div class="goal-progress-fill" id="barCalories" style="width: 0%; background-color: var(--color-warning);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Protein Intake -->
+                    <div class="metric-card" id="cardProtein">
+                        <div class="metric-header">
+                            <span class="metric-title">Protein Intake</span>
+                            <div class="metric-icon-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path>
+                                    <path d="m8.5 8.5 7 7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value-wrap">
+                                <span class="metric-value" id="valProtein">0</span>
+                                <span class="metric-unit">g</span>
+                            </div>
+                        </div>
+                        <div class="goal-progress-wrap">
+                            <div class="goal-progress-meta">
+                                <span>Goal: 120 g</span>
+                                <span class="goal-percent" id="pctProtein">0%</span>
+                            </div>
+                            <div class="goal-progress-bar">
+                                <div class="goal-progress-fill" id="barProtein" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Water Intake -->
+                    <div class="metric-card" id="cardWater">
+                        <div class="metric-header">
+                            <span class="metric-title">Water Intake</span>
+                            <div class="metric-icon-wrap" style="color: #2F7DB3; background-color: #EDF5FA;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value-wrap">
+                                <span class="metric-value" id="valWater">0</span>
+                                <span class="metric-unit">ml</span>
+                            </div>
+                        </div>
+                        <div class="goal-progress-wrap">
+                            <div class="goal-progress-meta">
+                                <span>Goal: 3,000 ml</span>
+                                <span class="goal-percent" id="pctWater" style="color: #2F7DB3;">0%</span>
+                            </div>
+                            <div class="goal-progress-bar">
+                                <div class="goal-progress-fill" id="barWater" style="width: 0%; background-color: #2F7DB3;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHASE 3: ADVANCED ANALYTICS & PERIOD REPORTS SECTION -->
+                <section id="analyticsSection" style="margin-top: 8px;">
+                    <!-- Period Filter Control Bar -->
+                    <div class="period-filter-bar">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 13px; font-weight: 700; color: var(--color-text-main);">Analytics Period:</span>
+                            <div class="period-filter-group" role="group" aria-label="Select Analytics Reporting Period">
+                                <button type="button" class="period-btn" id="periodBtnDaily" onclick="switchAnalyticsPeriod('daily')">Daily</button>
+                                <button type="button" class="period-btn active" id="periodBtnWeekly" onclick="switchAnalyticsPeriod('weekly')">Weekly (7D)</button>
+                                <button type="button" class="period-btn" id="periodBtnMonthly" onclick="switchAnalyticsPeriod('monthly')">Monthly (30D)</button>
+                                <button type="button" class="period-btn" id="periodBtnAllTime" onclick="switchAnalyticsPeriod('all_time')">All Time</button>
+                            </div>
+                        </div>
+                        <div class="period-range-info">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span id="analyticsDateRangeLabel">Last 7 Days</span>
+                        </div>
+                    </div>
+
+                    <!-- 5 Analytics Summary KPI Cards -->
+                    <div class="analytics-summary-grid">
+                        <div class="analytics-card">
+                            <span class="analytics-card-title">Total Steps</span>
+                            <div class="analytics-card-val">
+                                <span id="summaryTotalSteps">0</span>
+                                <span class="analytics-card-unit">steps</span>
+                            </div>
+                            <div class="analytics-comparison-badge trend-neutral" id="summaryStepsDeltaBadge">
+                                <span>vs prev period:</span> <strong id="summaryStepsDelta">—</strong>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <span class="analytics-card-title">Total Calories</span>
+                            <div class="analytics-card-val">
+                                <span id="summaryTotalCalories">0</span>
+                                <span class="analytics-card-unit">kcal</span>
+                            </div>
+                            <div class="analytics-comparison-badge trend-neutral" id="summaryCaloriesDeltaBadge">
+                                <span>vs prev period:</span> <strong id="summaryCaloriesDelta">—</strong>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <span class="analytics-card-title">Active Days</span>
+                            <div class="analytics-card-val">
+                                <span id="summaryActiveDays">0</span>
+                                <span class="analytics-card-unit" id="summaryActiveTotalDays">/ 7 days</span>
+                            </div>
+                            <div class="analytics-comparison-badge trend-neutral" id="summaryActiveDaysDeltaBadge">
+                                <span>Consistency:</span> <strong id="summaryActiveRatio">0%</strong>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <span class="analytics-card-title">Avg Daily Steps</span>
+                            <div class="analytics-card-val">
+                                <span id="summaryAvgSteps">0</span>
+                                <span class="analytics-card-unit">steps/day</span>
+                            </div>
+                            <div class="analytics-comparison-badge trend-neutral">
+                                <span>Active avg:</span> <strong id="summaryActiveDaysSub">Active days only</strong>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <span class="analytics-card-title">Avg Daily Calories</span>
+                            <div class="analytics-card-val">
+                                <span id="summaryAvgCalories">0</span>
+                                <span class="analytics-card-unit">kcal/day</span>
+                            </div>
+                            <div class="analytics-comparison-badge trend-neutral">
+                                <span>Active avg:</span> <strong id="summaryActiveCalSub">Active days only</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VISUALIZATION CHARTS -->
+                <section class="charts-row" aria-label="Fitness Trends & Nutrition Visualizations">
+                    <!-- Daily Steps & Calories Trend Chart -->
+                    <div class="card-chart">
+                        <div class="card-header-clean">
+                            <div>
+                                <h3 id="trendChartTitle">Activity Trends</h3>
+                                <p id="trendChartSubtitle">Historical timeline of daily steps and active calories</p>
+                            </div>
+                            <span class="table-badge badge-neutral" id="trendCountBadge">0 entries</span>
+                        </div>
+                        <div class="chart-container-box">
+                            <canvas id="fitnessChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Protein & Water Intake Chart -->
+                    <div class="card-chart">
+                        <div class="card-header-clean">
+                            <div>
+                                <h3>Nutrition & Hydration</h3>
+                                <p>Daily protein consumption (g) vs water volume (ml)</p>
+                            </div>
+                            <span class="table-badge badge-neutral">Macro Tracker</span>
+                        </div>
+                        <div class="chart-container-box">
+                            <canvas id="nutritionChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHASE 3: FITNESS GOALS SECTION -->
+                <section class="section-card" id="goalsSection" style="margin-bottom: 24px;">
+                    <div class="card-header-clean">
+                        <div>
+                            <h3>Fitness Goals & Target Progress</h3>
+                            <p>Customize daily targets and monitor real-time completion percentages</p>
+                        </div>
+                        <span class="table-badge badge-neutral" id="goalsLastUpdated">Customized in SQLite</span>
+                    </div>
+
+                    <div class="goals-container">
+                        <!-- Left: Goal Configuration Form -->
+                        <div style="background: var(--color-bg-main); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: 18px;">
+                            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--color-text-main);">
+                                Configure Daily Targets
+                            </h4>
+                            <form id="goalsForm" onsubmit="handleGoalsSubmit(event)">
+                                <div class="form-grid" style="gap: 12px; margin-bottom: 14px;">
+                                    <div class="form-group">
+                                        <label for="goalInputSteps">Steps Target</label>
+                                        <input type="number" id="goalInputSteps" class="form-control" min="100" max="100000" required>
+                                        <span class="form-hint">Range: 100 – 100,000 steps</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="goalInputCalories">Calories Target (kcal)</label>
+                                        <input type="number" id="goalInputCalories" class="form-control" min="100" max="10000" required>
+                                        <span class="form-hint">Range: 100 – 10,000 kcal</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="goalInputProtein">Protein Target (g)</label>
+                                        <input type="number" step="0.5" id="goalInputProtein" class="form-control" min="10" max="500" required>
+                                        <span class="form-hint">Range: 10 – 500 grams</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="goalInputWater">Water Target (ml)</label>
+                                        <input type="number" id="goalInputWater" class="form-control" min="100" max="10000" required>
+                                        <span class="form-hint">Range: 100 – 10,000 ml</span>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetGoalsToDefaults()">Reset Defaults</button>
+                                    <button type="submit" class="btn btn-primary btn-sm" id="btnSaveGoals">
+                                        <span>Update Targets</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Right: Live Progress for Selected Date -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <h4 style="font-size: 14px; font-weight: 700; color: var(--color-text-main);">
+                                    Target Progress for <span id="goalsProgressDate" style="color: var(--color-primary);">Selected Date</span>
+                                </h4>
+                                <span class="table-badge badge-neutral" id="goalsOverallCompliance">0 / 4 Met</span>
+                            </div>
+                            <div class="goal-card-grid">
+                                <div class="goal-metric-item">
+                                    <div class="goal-metric-label">Daily Steps</div>
+                                    <div class="goal-metric-values">
+                                        <span class="goal-metric-current" id="gpStepsCur">0</span>
+                                        <span class="goal-metric-target" id="gpStepsTarget">/ 10,000</span>
+                                    </div>
+                                    <div class="goal-progress-bar">
+                                        <div class="goal-progress-fill" id="gpStepsBar" style="width: 0%;"></div>
+                                    </div>
+                                    <div class="goal-remaining-text">
+                                        <span id="gpStepsPct">0%</span>
+                                        <span id="gpStepsRem">10,000 left</span>
+                                    </div>
+                                </div>
+
+                                <div class="goal-metric-item">
+                                    <div class="goal-metric-label">Calories Burned</div>
+                                    <div class="goal-metric-values">
+                                        <span class="goal-metric-current" id="gpCaloriesCur">0</span>
+                                        <span class="goal-metric-target" id="gpCaloriesTarget">/ 2,500 kcal</span>
+                                    </div>
+                                    <div class="goal-progress-bar">
+                                        <div class="goal-progress-fill" id="gpCaloriesBar" style="width: 0%; background-color: var(--color-warning);"></div>
+                                    </div>
+                                    <div class="goal-remaining-text">
+                                        <span id="gpCaloriesPct">0%</span>
+                                        <span id="gpCaloriesRem">2,500 kcal left</span>
+                                    </div>
+                                </div>
+
+                                <div class="goal-metric-item">
+                                    <div class="goal-metric-label">Protein Intake</div>
+                                    <div class="goal-metric-values">
+                                        <span class="goal-metric-current" id="gpProteinCur">0</span>
+                                        <span class="goal-metric-target" id="gpProteinTarget">/ 120 g</span>
+                                    </div>
+                                    <div class="goal-progress-bar">
+                                        <div class="goal-progress-fill" id="gpProteinBar" style="width: 0%;"></div>
+                                    </div>
+                                    <div class="goal-remaining-text">
+                                        <span id="gpProteinPct">0%</span>
+                                        <span id="gpProteinRem">120 g left</span>
+                                    </div>
+                                </div>
+
+                                <div class="goal-metric-item">
+                                    <div class="goal-metric-label">Water Hydration</div>
+                                    <div class="goal-metric-values">
+                                        <span class="goal-metric-current" id="gpWaterCur">0</span>
+                                        <span class="goal-metric-target" id="gpWaterTarget">/ 3,000 ml</span>
+                                    </div>
+                                    <div class="goal-progress-bar">
+                                        <div class="goal-progress-fill" id="gpWaterBar" style="width: 0%; background-color: #2F7DB3;"></div>
+                                    </div>
+                                    <div class="goal-remaining-text">
+                                        <span id="gpWaterPct">0%</span>
+                                        <span id="gpWaterRem">3,000 ml left</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHASE 3: ACHIEVEMENTS & MILESTONE STREAKS SECTION -->
+                <section class="section-card" id="achievementsSection" style="margin-bottom: 24px;">
+                    <div class="card-header-clean">
+                        <div>
+                            <h3>Achievements & Consistency Streaks</h3>
+                            <p>Earn badges through consistent workouts, daily logging, and hitting your fitness goals</p>
+                        </div>
+                        <span class="table-badge badge-success" id="achievementsEarnedCount">0 of 8 Unlocked</span>
+                    </div>
+
+                    <div class="achievements-grid" id="achievementsContainer">
+                        <!-- Populated dynamically by script.js -->
+                    </div>
+                </section>
+
+                <!-- PHASE 4: DATA INGESTION & ETL PIPELINE DASHBOARD -->
+                <section class="section-card" id="pipelineSection" style="margin-bottom: 24px;">
+                    <div class="card-header-clean">
+                        <div>
+                            <h3>Fitness Data Ingestion & ETL Pipeline</h3>
+                            <p>Upload, validate, map, and import historical CSV activity logs with transactional integrity</p>
+                        </div>
+                        <span class="table-badge badge-neutral" id="pipelineRunsCountBadge">0 Runs Logged</span>
+                    </div>
+
+                    <!-- Step 1: Upload Control -->
+                    <div style="margin-bottom: 18px;">
+                        <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display: none;" onchange="handleFileSelect(event)">
+                        
+                        <div class="pipeline-dropzone" id="pipelineDropzone" onclick="document.getElementById('csvFileInput').click()">
+                            <div class="pipeline-dropzone-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--color-text-main);">
+                                    Click or Drag & Drop Fitness CSV Dataset
+                                </h4>
+                                <p style="font-size: 12.5px; color: var(--color-text-secondary);">
+                                    Supports standard comma-separated fitness files with dates, steps, calories, protein, and water (Max 10 MB).
+                                </p>
+                            </div>
+                            <span class="table-badge badge-neutral" style="font-size: 11px;">Max File Size: 10 MB</span>
+                        </div>
+
+                        <!-- Selected File Info Pill -->
+                        <div id="pipelineFilePillWrap" style="display: none; margin-top: 10px; align-items: center; justify-content: space-between;">
+                            <div class="pipeline-file-pill">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                                <span id="pipelineFileName">filename.csv</span>
+                                <span id="pipelineFileSize" style="color: var(--color-text-secondary); font-weight: normal;">(0 KB)</span>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSelectedFile()">Clear File</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Dataset Preview & Column Mapping (Revealed when file selected) -->
+                    <div id="pipelinePreviewSection" style="display: none; border-top: 1px solid var(--color-border); padding-top: 18px; margin-top: 16px;">
+                        <h4 style="font-size: 14.5px; font-weight: 700; color: var(--color-text-main); margin-bottom: 8px;">
+                            Dataset Validation & Preview
+                        </h4>
+
+                        <!-- Validation Summary Strip -->
+                        <div class="pipeline-val-summary">
+                            <div class="val-summary-card">
+                                <span class="val-summary-title">Total Rows</span>
+                                <span class="val-summary-count" id="valSumTotalRows">0</span>
+                            </div>
+                            <div class="val-summary-card">
+                                <span class="val-summary-title" style="color: var(--color-success);">Valid Rows</span>
+                                <span class="val-summary-count" id="valSumValidRows" style="color: var(--color-success);">0</span>
+                            </div>
+                            <div class="val-summary-card">
+                                <span class="val-summary-title" style="color: var(--color-error);">Invalid Rows</span>
+                                <span class="val-summary-count" id="valSumInvalidRows" style="color: var(--color-error);">0</span>
+                            </div>
+                            <div class="val-summary-card">
+                                <span class="val-summary-title" style="color: var(--color-warning);">Internal Duplicates</span>
+                                <span class="val-summary-count" id="valSumInternalDups" style="color: var(--color-warning);">0</span>
+                            </div>
+                            <div class="val-summary-card">
+                                <span class="val-summary-title">Database Conflicts</span>
+                                <span class="val-summary-count" id="valSumDbConflicts">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Column Mapping Interface -->
+                        <div style="background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 14px; margin: 16px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <h5 style="font-size: 13px; font-weight: 700; color: var(--color-text-main);">
+                                    Source Column Mapping
+                                </h5>
+                                <span style="font-size: 12px; color: var(--color-text-secondary);">
+                                    Destination field <strong style="color: var(--color-primary);">'record_date'</strong> is required.
+                                </span>
+                            </div>
+                            <div class="pipeline-mapping-grid" id="pipelineMappingGrid">
+                                <!-- Populated dynamically by script.js -->
+                            </div>
+                        </div>
+
+                        <!-- Duplicate Policy Option -->
+                        <div class="policy-selector-wrap">
+                            <span style="font-size: 12.5px; font-weight: 700; color: var(--color-text-main);">Conflicting Records Policy:</span>
+                            <label class="policy-option-label">
+                                <input type="radio" name="dupPolicy" value="skip" checked>
+                                <span>Skip Conflicting Records (Keep existing data)</span>
+                            </label>
+                            <label class="policy-option-label">
+                                <input type="radio" name="dupPolicy" value="upsert">
+                                <span>Overwrite Conflicting Records (Update existing day data)</span>
+                            </label>
+                        </div>
+
+                        <!-- First 10 Rows Table Preview -->
+                        <div style="margin: 14px 0;">
+                            <h5 style="font-size: 13px; font-weight: 700; color: var(--color-text-main); margin-bottom: 8px;">
+                                First 10 Rows Preview
+                            </h5>
+                            <div class="pipeline-preview-table-wrap">
+                                <table class="fitflow-table" id="pipelinePreviewTable" style="margin: 0;">
+                                    <thead id="pipelinePreviewThead"></thead>
+                                    <tbody id="pipelinePreviewTbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Sample Validation Errors Callout -->
+                        <div id="pipelineSampleErrorsWrap" style="display: none; background: var(--color-error-subtle); border: 1px solid rgba(201, 76, 76, 0.25); border-radius: var(--radius-md); padding: 12px 14px; margin: 14px 0;">
+                            <strong style="color: var(--color-error); font-size: 12.5px; display: block; margin-bottom: 6px;">
+                                Validation Warnings Detected:
+                            </strong>
+                            <ul id="pipelineSampleErrorsList" style="font-size: 12px; color: var(--color-text-main); padding-left: 18px; margin: 0; line-height: 1.6;"></ul>
+                        </div>
+
+                        <!-- Actions -->
+                        <div style="display: flex; gap: 12px; justify-content: flex-end; align-items: center; margin-top: 16px;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSelectedFile()">Cancel</button>
+                            <button type="button" class="btn btn-primary" id="btnExecuteImport" onclick="executeImportPipeline()">
+                                <span id="btnExecuteImportText">Execute Import Pipeline</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Pipeline Execution Run History -->
+                    <div style="margin-top: 24px; border-top: 1px solid var(--color-border); padding-top: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <div>
+                                <h4 style="font-size: 14px; font-weight: 700; color: var(--color-text-main);">
+                                    Pipeline Execution History
+                                </h4>
+                                <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                                    Audit log of all CSV ingestion runs, status codes, and row-level diagnostic reports
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadPipelineRuns()">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 4v6h-6"></path>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                                </svg>
+                                <span>Refresh Runs</span>
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="fitflow-table" id="pipelineRunsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Run ID</th>
+                                        <th>Filename</th>
+                                        <th>Status</th>
+                                        <th>Total</th>
+                                        <th>Imported</th>
+                                        <th>Rejected</th>
+                                        <th>Duplicates</th>
+                                        <th>Executed At</th>
+                                        <th style="text-align: right;">Diagnostics</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pipelineRunsTbody">
+                                    <!-- Populated dynamically by script.js -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="pipelineRunsEmptyState" class="empty-state-box" style="display: none; padding: 24px;">
+                            <h4>No Ingestion Runs Logged</h4>
+                            <p>You have not executed any data pipeline imports yet. Upload a CSV file above to ingest fitness data.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PHASE 5: AUTOMATED ETL, SCHEDULING & DATA QUALITY MONITORING SECTION -->
+                <section class="section-card" id="monitoringSection" style="margin-bottom: 24px;">
+                    <div class="card-header-clean" style="margin-bottom: 20px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <h3 style="margin: 0;">Automated ETL, Scheduling &amp; Data Quality Monitoring</h3>
+                                <span class="table-badge badge-primary" style="font-weight: 700;">Phase 5</span>
+                            </div>
+                            <p style="margin-top: 4px; color: var(--color-text-secondary); font-size: 13px;">
+                                Continuous in-process scheduling, four-pillar quality scoring, statistical anomaly detection, and automated telemetry.
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshMonitoring" onclick="loadMonitoringDashboard()" title="Refresh telemetry">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                                <span>Refresh</span>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btnTriggerPipeline" onclick="triggerManualPipelineRun()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                                <span id="btnTriggerPipelineText">Run Pipeline Now</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Top 3 Grid: Scheduler, Quality Score, Anomalies Overview -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                        
+                        <!-- 1. Scheduler Control Card -->
+                        <div class="monitoring-subcard">
+                            <div class="subcard-header">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 14 14"></polyline>
+                                    </svg>
+                                    <h4 style="margin: 0; font-size: 14px;">In-Process Scheduler</h4>
+                                </div>
+                                <span class="table-badge badge-neutral" id="schedActiveBadge">Inactive</span>
+                            </div>
+
+                            <div style="margin-top: 12px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                    <label for="schedToggle" style="font-weight: 600; font-size: 13px; cursor: pointer;">Enable Automated Schedule</label>
+                                    <input type="checkbox" id="schedToggle" style="width: 18px; height: 18px; cursor: pointer;" onchange="handleSchedulerToggleChange()">
+                                </div>
+
+                                <div class="form-group" style="margin-bottom: 12px;">
+                                    <label for="schedIntervalSelect" style="font-size: 12px;">Execution Interval</label>
+                                    <select id="schedIntervalSelect" class="form-control" style="font-size: 13px; padding: 6px 10px;">
+                                        <option value="15">Every 15 minutes</option>
+                                        <option value="30">Every 30 minutes</option>
+                                        <option value="60" selected>Every 1 hour (Default)</option>
+                                        <option value="360">Every 6 hours</option>
+                                        <option value="1440">Every 24 hours (Daily)</option>
+                                    </select>
+                                </div>
+
+                                <div style="font-size: 11.5px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 12px; background: var(--color-background); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+                                    <div><strong>Next Run:</strong> <span id="schedNextRunTime">--</span></div>
+                                    <div><strong>Last Run:</strong> <span id="schedLastRunTime">--</span></div>
+                                    <div><strong>Worker Status:</strong> <span id="schedSystemMsg">Checking...</span></div>
+                                </div>
+
+                                <button type="button" class="btn btn-secondary btn-sm" id="btnSaveSchedule" onclick="saveSchedulerConfig()" style="width: 100%;">
+                                    Save Schedule Settings
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Data Quality Score Card -->
+                        <div class="monitoring-subcard">
+                            <div class="subcard-header">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    </svg>
+                                    <h4 style="margin: 0; font-size: 14px;">Data Quality Index</h4>
+                                </div>
+                                <span class="table-badge badge-success" id="dqScorePill">-- / 100</span>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 16px; margin: 12px 0;">
+                                <div class="dq-circle-display" id="dqCircleDisplay">
+                                    <span class="dq-circle-val" id="dqScoreNumber">--</span>
+                                    <span class="dq-circle-label">SCORE</span>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div style="font-size: 11.5px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; margin-bottom: 4px;">4-Pillar Evaluation</div>
+                                    <div style="font-size: 12px; color: var(--color-text); line-height: 1.5;">
+                                        Weighted metric: 25% Completeness, 25% Validity, 25% Consistency, 25% Uniqueness.
+                                    </div>
+                                    <div style="margin-top: 6px; display: flex; gap: 8px;">
+                                        <span class="table-badge badge-neutral" id="dqValidBadge">-- Valid</span>
+                                        <span class="table-badge badge-warning" id="dqWarnBadge">0 Warnings</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pillar-score-grid">
+                                <div class="pillar-box">
+                                    <span class="pillar-label">Completeness</span>
+                                    <span class="pillar-val" id="pillarCompleteness">--%</span>
+                                </div>
+                                <div class="pillar-box">
+                                    <span class="pillar-label">Validity</span>
+                                    <span class="pillar-val" id="pillarValidity">--%</span>
+                                </div>
+                                <div class="pillar-box">
+                                    <span class="pillar-label">Consistency</span>
+                                    <span class="pillar-val" id="pillarConsistency">--%</span>
+                                </div>
+                                <div class="pillar-box">
+                                    <span class="pillar-label">Uniqueness</span>
+                                    <span class="pillar-val" id="pillarUniqueness">--%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Anomaly Detection Overview Card -->
+                        <div class="monitoring-subcard">
+                            <div class="subcard-header">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                    <h4 style="margin: 0; font-size: 14px;">Anomaly Detection</h4>
+                                </div>
+                                <span class="table-badge badge-neutral" id="anomaliesCountPill">0 Flags</span>
+                            </div>
+
+                            <div style="margin-top: 12px;">
+                                <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 10px 0;">
+                                    Continuous statistical checks (Z-score &amp; IQR fences) plus physiological domain boundaries detect unusual spikes in daily activity without altering records.
+                                </p>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                    <div style="background: var(--color-background); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); text-align: center;">
+                                        <div style="font-size: 11px; color: var(--color-text-secondary);">Critical Outliers</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: #DC2626;" id="anomCritCount">0</div>
+                                    </div>
+                                    <div style="background: var(--color-background); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); text-align: center;">
+                                        <div style="font-size: 11px; color: var(--color-text-secondary);">Warnings</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: var(--color-warning);" id="anomWarnCount">0</div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 11.5px; color: var(--color-text-secondary); background: var(--color-background); padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+                                    Methodology: Z-Score (&gt; 2.5 &sigma;) &bull; IQR Outlier Fence &bull; Boundary limits
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- DETECTED ANOMALIES TABLE -->
+                    <div style="margin-bottom: 24px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                            <h4 style="margin: 0; font-size: 14px; font-weight: 600;">Flagged Activity Anomalies</h4>
+                            <span style="font-size: 12px; color: var(--color-text-secondary);" id="anomaliesSubtitle">0 items flagged for review</span>
+                        </div>
+
+                        <div class="table-responsive" style="max-height: 260px; overflow-y: auto;">
+                            <table class="fitflow-table" id="anomaliesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Metric</th>
+                                        <th>Flagged Value</th>
+                                        <th>Baseline (Mean &plusmn; Std)</th>
+                                        <th>Detection Method</th>
+                                        <th>Severity</th>
+                                        <th>Explanation</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="anomaliesTableBody">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; color: var(--color-text-secondary); padding: 20px;">
+                                            No anomalies detected. All fitness logs match expected physiological parameters.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- PIPELINE EXECUTION TELEMETRY TABLE -->
+                    <div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                            <h4 style="margin: 0; font-size: 14px; font-weight: 600;">Recent Pipeline Execution Telemetry</h4>
+                            <span style="font-size: 12px; color: var(--color-text-secondary);" id="telemetrySubtitle">0 execution runs logged</span>
+                        </div>
+
+                        <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                            <table class="fitflow-table" id="telemetryTable">
+                                <thead>
+                                    <tr>
+                                        <th>Run ID</th>
+                                        <th>Trigger</th>
+                                        <th>Status</th>
+                                        <th>Duration</th>
+                                        <th>Quality Score</th>
+                                        <th>Records (Examined / Valid / Invalid)</th>
+                                        <th>Executed At</th>
+                                        <th>Summary</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="telemetryTableBody">
+                                    <tr>
+                                        <td colspan="8" style="text-align: center; color: var(--color-text-secondary); padding: 20px;">
+                                            No automated pipeline runs recorded yet. Click "Run Pipeline Now" to execute.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- DATA LOGGING & PIPELINE PREVIEW (2-Column Grid) -->
+                <section class="bottom-interactive-row">
+                    <!-- Left: Log Daily Activity Record -->
+                    <div class="section-card" id="loggingCard">
+                        <div class="card-header-clean">
+                            <div>
+                                <h3>Log Daily Fitness Activity</h3>
+                                <p>Record or update health parameters for SQLite database ingestion</p>
+                            </div>
+                        </div>
+
+                        <form id="fitnessForm" onsubmit="handleFormSubmit(event)">
+                            <div class="form-grid">
+                                <div class="form-group full-width">
+                                    <label for="formRecordDate">Record Date</label>
+                                    <input type="date" id="formRecordDate" class="form-control" required>
+                                    <span class="form-hint">Date this fitness record corresponds to (defaults to selected view date)</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="steps">Daily Steps</label>
+                                    <input type="number" id="steps" class="form-control" min="0" max="200000" placeholder="e.g. 8500" required>
+                                    <span class="form-hint">Target: 10,000 steps</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="calories">Calories Consumed</label>
+                                    <input type="number" id="calories" class="form-control" min="0" max="20000" placeholder="e.g. 2200" required>
+                                    <span class="form-hint">Target: 2,500 kcal</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="protein">Protein (grams)</label>
+                                    <input type="number" step="0.1" id="protein" class="form-control" min="0" max="1000" placeholder="e.g. 80.5" required>
+                                    <span class="form-hint">Target: 120 grams</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="water">Water (ml)</label>
+                                    <input type="number" id="water" class="form-control" min="0" max="20000" placeholder="e.g. 2500" required>
+                                    <span class="form-hint">Target: 3,000 ml</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="populateSampleGoals()">Fill Daily Goals</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="resetFormToCurrentRecord()">Reset</button>
+                                <button type="submit" class="btn btn-primary" id="btnSubmitRecord">
+                                    <span id="btnSubmitText">Save Daily Record</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right: Ingestion Pipeline & Architecture Metadata -->
+                    <div class="section-card">
+                        <div class="card-header-clean">
+                            <div>
+                                <h3>Data Pipeline Status</h3>
+                                <p>Live persistence layer and database health</p>
+                            </div>
+                            <span class="table-badge badge-success" id="pipelineStatusBadge">SQLite Active</span>
+                        </div>
+
+                        <div class="pipeline-status-list">
+                            <div class="pipeline-item">
+                                <div class="pipeline-item-label">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                                    </svg>
+                                    <span>Database Table</span>
+                                </div>
+                                <span class="pipeline-item-val">fitness_records</span>
+                            </div>
+
+                            <div class="pipeline-item">
+                                <div class="pipeline-item-label">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                    <span>User Session</span>
+                                </div>
+                                <span class="pipeline-item-val" id="pipelineSessionStatus">Guest</span>
+                            </div>
+
+                            <div class="pipeline-item">
+                                <div class="pipeline-item-label">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                    </svg>
+                                    <span>My Records Logged</span>
+                                </div>
+                                <span class="pipeline-item-val" id="totalRecordsCount">0</span>
+                            </div>
+
+                            <div class="pipeline-item">
+                                <div class="pipeline-item-label">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 14 14"></polyline>
+                                    </svg>
+                                    <span>Last Synchronized</span>
+                                </div>
+                                <span class="pipeline-item-val" id="lastSyncTime">Just now</span>
+                            </div>
+
+                            <div class="pipeline-item">
+                                <div class="pipeline-item-label">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                                    </svg>
+                                    <span>API Endpoint</span>
+                                </div>
+                                <span class="pipeline-item-val" id="apiEndpointLabel">127.0.0.1:8001</span>
+                            </div>
+                        </div>
+
+                        <div class="roadmap-notice">
+                            <strong>Phase 2 Security & Multi-User Architecture:</strong>
+                            FastAPI backend with server-managed HttpOnly sessions and bcrypt password hashing.
+                            Fitness records are partitioned strictly per authenticated user with SQLite UPSERT guarantees.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RECENT ACTIVITY RECORDS TABLE -->
+                <section class="table-card" id="recordsSection" aria-label="Historical Fitness Records Table">
+                    <div class="table-header-wrap">
+                        <div>
+                            <h3>Recent Activity Records</h3>
+                            <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-top: 2px;">
+                                Historical logs retrieved from SQLite database
+                            </p>
+                        </div>
+                        <span class="table-badge badge-neutral" id="historyTableCountBadge">0 Records</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="fitflow-table" id="recordsTable">
+                            <thead>
+                                <tr>
+                                    <th>Record Date</th>
+                                    <th>Steps</th>
+                                    <th>Calories</th>
+                                    <th>Protein</th>
+                                    <th>Water</th>
+                                    <th>Goal Compliance</th>
+                                    <th style="text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recordsTableBody">
+                                <!-- Populated dynamically by script.js -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tableEmptyState" class="empty-state-box" style="display: none;">
+                        <div class="empty-state-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <h4>No Activity Records Found</h4>
+                        <p>No fitness data exists in the database yet. Use the form above to log your daily fitness metrics.</p>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="focusLogForm()">Log First Activity</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" aria-live="polite"></div>
+
+
+    <!-- =====================================================================
+         PHASE 5: INTERACTIVE SYSTEM ARCHITECTURE MODAL
+         ===================================================================== -->
+    <div class="modal-backdrop" id="architectureModalBackdrop">
+        <div class="modal-dialog modal-dialog-architecture" role="dialog" aria-modal="true" aria-labelledby="architectureModalTitle">
+            <div class="modal-header">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 id="architectureModalTitle" style="margin: 0; font-size: 16px;">FitFlow End-to-End System Architecture</h3>
+                        <span class="table-badge badge-primary">Phase 1–5 Implemented</span>
+                    </div>
+                    <p style="margin: 4px 0 0 0; font-size: 12px; color: var(--color-text-secondary);">
+                        Interactive data pipeline topology, service boundaries, and storage schema. Click any component below to inspect specifications.
+                    </p>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closeArchitectureModal()" aria-label="Close modal">&times;</button>
+            </div>
+
+            <div class="modal-body" style="padding: 16px;">
+                <!-- Legend bar -->
+                <div class="arch-legend-bar">
+                    <span style="font-weight: 700; color: var(--color-text-main); margin-right: 4px;">Topology Legend:</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <span style="width: 12px; height: 12px; background: #E8F5E9; border: 1.5px solid #236B50; border-radius: 2px;"></span>
+                        <span>Client Tier (Port 3000)</span>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <span style="width: 12px; height: 12px; background: #EDF5FA; border: 1.5px solid #2F7DB3; border-radius: 2px;"></span>
+                        <span>Backend API &amp; ETL (Port 8001)</span>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <span style="width: 12px; height: 12px; background: #FEF9C3; border: 1.5px solid #CA8A04; border-radius: 2px;"></span>
+                        <span>SQLite Persistence (fitflow.db)</span>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <span style="width: 12px; height: 12px; background: #F3F4F6; border: 1.5px dashed #9CA3AF; border-radius: 2px;"></span>
+                        <span style="color: #6B7280;">Future Consideration (Not Implemented)</span>
+                    </span>
+                </div>
+
+                <!-- SVG Container -->
+                <div class="arch-svg-container" id="archSvgContainer">
+                    <svg viewBox="0 0 1020 620" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                        <defs>
+                            <!-- Arrowhead Marker Gray -->
+                            <marker id="arch-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4B5563" />
+                            </marker>
+                            <!-- Arrowhead Marker Primary Green -->
+                            <marker id="arch-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#236B50" />
+                            </marker>
+                            <!-- Arrowhead Marker Blue -->
+                            <marker id="arch-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2F7DB3" />
+                            </marker>
+                            <!-- Arrowhead Marker Amber -->
+                            <marker id="arch-arrow-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D99A2B" />
+                            </marker>
+                            <!-- Arrowhead Marker Dashed Gray -->
+                            <marker id="arch-arrow-dashed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#9CA3AF" />
+                            </marker>
+                        </defs>
+
+                        <!-- Canvas Background -->
+                        <rect x="0" y="0" width="1020" height="620" rx="10" fill="#FAFAFA" stroke="#E5E7EB" stroke-width="1"/>
+
+                        <!-- ========================================================= -->
+                        <!-- TIER 1: FRONTEND CLIENT (X: 18 - 228) -->
+                        <!-- ========================================================= -->
+                        <rect x="18" y="16" width="210" height="588" rx="8" fill="#F4F9F6" stroke="#CBE4D6" stroke-width="1.5" />
+                        <text x="32" y="38" font-size="12" font-weight="700" fill="#236B50" letter-spacing="0.5">FRONTEND CLIENT (PORT 3000)</text>
+
+                        <!-- Node: UI Dashboard -->
+                        <g class="arch-node" id="node-ui-dashboard" onclick="inspectArchComponent('ui-dashboard')">
+                            <rect x="30" y="52" width="186" height="135" rx="6" fill="#FFFFFF" stroke="#236B50" stroke-width="1.5" />
+                            <text x="42" y="74" font-size="12.5" font-weight="700" fill="#1F2937">UI Dashboard &amp; Forms</text>
+                            <text x="42" y="92" font-size="10.5" fill="#4B5563">&bull; HTML5 / CSS3 / Vanilla JS</text>
+                            <text x="42" y="108" font-size="10.5" fill="#4B5563">&bull; Activity Logging Forms</text>
+                            <text x="42" y="124" font-size="10.5" fill="#4B5563">&bull; Chart.js Visualizations</text>
+                            <text x="42" y="140" font-size="10.5" fill="#4B5563">&bull; Goals &amp; Streaks UI</text>
+                            <rect x="42" y="152" width="80" height="20" rx="3" fill="#E8F5E9" />
+                            <text x="48" y="166" font-size="9.5" font-weight="700" fill="#236B50">&check; IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: FitFlowAPI Client -->
+                        <g class="arch-node" id="node-api-client" onclick="inspectArchComponent('api-client')">
+                            <rect x="30" y="210" width="186" height="120" rx="6" fill="#FFFFFF" stroke="#236B50" stroke-width="1.5" />
+                            <text x="42" y="232" font-size="12.5" font-weight="700" fill="#1F2937">FitFlowAPI (api.js)</text>
+                            <text x="42" y="250" font-size="10.5" fill="#4B5563">&bull; Cookie Auth Management</text>
+                            <text x="42" y="266" font-size="10.5" fill="#4B5563">&bull; Candidate Port Probing</text>
+                            <text x="42" y="282" font-size="10.5" fill="#4B5563">&bull; Timeout &amp; Error Handling</text>
+                            <rect x="42" y="296" width="80" height="20" rx="3" fill="#E8F5E9" />
+                            <text x="48" y="310" font-size="9.5" font-weight="700" fill="#236B50">&check; IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: CSV Upload UI -->
+                        <g class="arch-node" id="node-csv-upload-ui" onclick="inspectArchComponent('csv-upload-ui')">
+                            <rect x="30" y="352" width="186" height="110" rx="6" fill="#FFFFFF" stroke="#236B50" stroke-width="1.5" />
+                            <text x="42" y="374" font-size="12.5" font-weight="700" fill="#1F2937">CSV Ingestion UI</text>
+                            <text x="42" y="392" font-size="10.5" fill="#4B5563">&bull; Drag &amp; Drop Reader</text>
+                            <text x="42" y="408" font-size="10.5" fill="#4B5563">&bull; Client Dataset Preview</text>
+                            <text x="42" y="424" font-size="10.5" fill="#4B5563">&bull; Dynamic Column Mapping</text>
+                            <rect x="42" y="434" width="80" height="20" rx="3" fill="#E8F5E9" />
+                            <text x="48" y="448" font-size="9.5" font-weight="700" fill="#236B50">&check; IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: Monitoring UI -->
+                        <g class="arch-node" id="node-monitoring-ui" onclick="inspectArchComponent('monitoring-ui')">
+                            <rect x="30" y="482" width="186" height="106" rx="6" fill="#FFFFFF" stroke="#236B50" stroke-width="1.5" />
+                            <text x="42" y="504" font-size="12.5" font-weight="700" fill="#1F2937">Quality &amp; Scheduler UI</text>
+                            <text x="42" y="522" font-size="10.5" fill="#4B5563">&bull; Scheduler Control Toggle</text>
+                            <text x="42" y="538" font-size="10.5" fill="#4B5563">&bull; Quality 4-Pillar Score Dial</text>
+                            <text x="42" y="554" font-size="10.5" fill="#4B5563">&bull; Anomaly Flags Table</text>
+                            <rect x="42" y="562" width="80" height="20" rx="3" fill="#E8F5E9" />
+                            <text x="48" y="576" font-size="9.5" font-weight="700" fill="#236B50">&check; IMPLEMENTED</text>
+                        </g>
+
+
+                        <!-- ========================================================= -->
+                        <!-- TIER 2: FASTAPI BACKEND & SERVICES (X: 250 - 680) -->
+                        <!-- ========================================================= -->
+                        <rect x="250" y="16" width="440" height="588" rx="8" fill="#F0F7FB" stroke="#BFDBFE" stroke-width="1.5" />
+                        <text x="264" y="38" font-size="12" font-weight="700" fill="#2F7DB3" letter-spacing="0.5">BACKEND SERVICES &amp; ETL (FASTAPI PORT 8001)</text>
+
+                        <!-- Node: Auth & Session Guard -->
+                        <g class="arch-node" id="node-auth-service" onclick="inspectArchComponent('auth-service')">
+                            <rect x="264" y="52" width="200" height="90" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
+                            <text x="276" y="74" font-size="12" font-weight="700" fill="#1F2937">Auth &amp; Session Guard</text>
+                            <text x="276" y="92" font-size="10" fill="#4B5563">&bull; /auth/register, /auth/login</text>
+                            <text x="276" y="106" font-size="10" fill="#4B5563">&bull; Bcrypt (12 rounds) Hashing</text>
+                            <text x="276" y="120" font-size="10" fill="#4B5563">&bull; HttpOnly Cookie Validation</text>
+                            <rect x="276" y="126" width="75" height="14" rx="2" fill="#E0F2FE" />
+                            <text x="280" y="136" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: Fitness & Analytics Engine -->
+                        <g class="arch-node" id="node-analytics-engine" onclick="inspectArchComponent('analytics-engine')">
+                            <rect x="478" y="52" width="200" height="90" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
+                            <text x="490" y="74" font-size="12" font-weight="700" fill="#1F2937">Fitness &amp; Analytics API</text>
+                            <text x="490" y="92" font-size="10" fill="#4B5563">&bull; CRUD: /fitness, /history</text>
+                            <text x="490" y="106" font-size="10" fill="#4B5563">&bull; Rolling /analytics/summary</text>
+                            <text x="490" y="120" font-size="10" fill="#4B5563">&bull; /goals &amp; /achievements</text>
+                            <rect x="490" y="126" width="75" height="14" rx="2" fill="#E0F2FE" />
+                            <text x="494" y="136" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: CSV ETL Pipeline -->
+                        <g class="arch-node" id="node-etl-pipeline" onclick="inspectArchComponent('etl-pipeline')">
+                            <rect x="264" y="160" width="414" height="135" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
+                            <text x="278" y="182" font-size="12.5" font-weight="700" fill="#1F2937">CSV Ingestion &amp; ETL Pipeline (/pipeline/preview, /import)</text>
+                            
+                            <!-- Sub-boxes representing the 4 stages -->
+                            <rect x="276" y="196" width="90" height="50" rx="4" fill="#F8FAFC" stroke="#CBD5E1" />
+                            <text x="282" y="215" font-size="10" font-weight="700" fill="#1E293B">1. Preview</text>
+                            <text x="282" y="232" font-size="8.5" fill="#64748B">Auto-detect</text>
+
+                            <line x1="368" y1="221" x2="382" y2="221" stroke="#2F7DB3" stroke-width="1.5" marker-end="url(#arch-arrow-blue)" />
+
+                            <rect x="384" y="196" width="90" height="50" rx="4" fill="#F8FAFC" stroke="#CBD5E1" />
+                            <text x="390" y="215" font-size="10" font-weight="700" fill="#1E293B">2. Validate</text>
+                            <text x="390" y="232" font-size="8.5" fill="#64748B">Types &amp; Bounds</text>
+
+                            <line x1="476" y1="221" x2="490" y2="221" stroke="#2F7DB3" stroke-width="1.5" marker-end="url(#arch-arrow-blue)" />
+
+                            <rect x="492" y="196" width="90" height="50" rx="4" fill="#F8FAFC" stroke="#CBD5E1" />
+                            <text x="498" y="215" font-size="10" font-weight="700" fill="#1E293B">3. Import</text>
+                            <text x="498" y="232" font-size="8.5" fill="#64748B">Skip / Upsert</text>
+
+                            <line x1="584" y1="221" x2="598" y2="221" stroke="#2F7DB3" stroke-width="1.5" marker-end="url(#arch-arrow-blue)" />
+
+                            <rect x="600" y="196" width="70" height="50" rx="4" fill="#F8FAFC" stroke="#CBD5E1" />
+                            <text x="604" y="215" font-size="10" font-weight="700" fill="#1E293B">4. Audit</text>
+                            <text x="604" y="232" font-size="8.5" fill="#64748B">Error CSV</text>
+
+                            <text x="278" y="272" font-size="10.5" fill="#4B5563">10 MB limit &bull; Formula Injection Defense &bull; Atomic Transactions</text>
+                            <rect x="278" y="277" width="75" height="14" rx="2" fill="#E0F2FE" />
+                            <text x="282" y="287" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: Data Quality Engine -->
+                        <g class="arch-node" id="node-quality-engine" onclick="inspectArchComponent('quality-engine')">
+                            <rect x="264" y="315" width="200" height="115" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
+                            <text x="276" y="337" font-size="12" font-weight="700" fill="#1F2937">Data Quality Engine</text>
+                            <text x="276" y="354" font-size="10" fill="#4B5563">&bull; Completeness (25%)</text>
+                            <text x="276" y="368" font-size="10" fill="#4B5563">&bull; Validity (25%)</text>
+                            <text x="276" y="382" font-size="10" fill="#4B5563">&bull; Consistency (25%)</text>
+                            <text x="276" y="396" font-size="10" fill="#4B5563">&bull; Uniqueness (25%)</text>
+                            <rect x="276" y="405" width="75" height="14" rx="2" fill="#E0F2FE" />
+                            <text x="280" y="415" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: Anomaly Detection Engine -->
+                        <g class="arch-node" id="node-anomaly-engine" onclick="inspectArchComponent('anomaly-engine')">
+                            <rect x="478" y="315" width="200" height="115" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
+                            <text x="490" y="337" font-size="12" font-weight="700" fill="#1F2937">Anomaly Detection</text>
+                            <text x="490" y="354" font-size="10" fill="#4B5563">&bull; Metrics: Steps, Cal, Prot, H2O</text>
+                            <text x="490" y="368" font-size="10" fill="#4B5563">&bull; N &lt; 5: Domain Boundaries</text>
+                            <text x="490" y="382" font-size="10" fill="#4B5563">&bull; N &ge; 5: Z-Score (&gt; 2.5&sigma;)</text>
+                            <text x="490" y="396" font-size="10" fill="#4B5563">&bull; Interquartile Range (IQR)</text>
+                            <rect x="490" y="405" width="75" height="14" rx="2" fill="#E0F2FE" />
+                            <text x="494" y="415" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: In-Process Scheduler -->
+                        <g class="arch-node" id="node-scheduler-service" onclick="inspectArchComponent('scheduler-service')">
+                            <rect x="264" y="450" width="200" height="135" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
+                            <text x="276" y="472" font-size="12" font-weight="700" fill="#1F2937">In-Process Scheduler</text>
+                            <text x="276" y="490" font-size="10" fill="#4B5563">&bull; Asyncio Background Loop</text>
+                            <text x="276" y="504" font-size="10" fill="#4B5563">&bull; Config: 15m, 30m, 1h, 6h, 24h</text>
+                            <text x="276" y="518" font-size="10" fill="#4B5563">&bull; Startup &amp; Shutdown Hooks</text>
+                            <text x="276" y="532" font-size="10" fill="#4B5563">&bull; Singleton Worker Guard</text>
+                            <rect x="276" y="555" width="75" height="14" rx="2" fill="#E0F2FE" />
+                            <text x="280" y="565" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
+                        </g>
+
+                        <!-- Node: Pipeline Monitoring Telemetry -->
+                        <g class="arch-node" id="node-monitoring-telemetry" onclick="inspectArchComponent('monitoring-telemetry')">
+                            <rect x="478" y="450" width="200" height="135" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
+                            <text x="490" y="472" font-size="12" font-weight="700" fill="#1F2937">Pipeline Telemetry</text>
+                            <text x="490" y="490" font-size="10" fill="#4B5563">&bull; /pipeline/monitoring API</text>
+                            <text x="490" y="504" font-size="10" fill="#4B5563">&bull; Execution Duration (ms)</text>
+                            <text x="490" y="518" font-size="10" fill="#4B5563">&bull; Trigger: manual/scheduled/csv</text>
+                            <text x="490" y="532" font-size="10" fill="#4B5563">&bull; Row Status &amp; Error Logs</text>
+                            <rect x="490" y="555" width="75" height="14" rx="2" fill="#E0F2FE" />
+                            <text x="494" y="565" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
+                        </g>
+
+
+                        <!-- ========================================================= -->
+                        <!-- TIER 3: PERSISTENCE & STORAGE (X: 710 - 1000) -->
+                        <!-- ========================================================= -->
+                        <rect x="710" y="16" width="292" height="420" rx="8" fill="#FEFCE8" stroke="#FDE047" stroke-width="1.5" />
+                        <text x="724" y="38" font-size="12" font-weight="700" fill="#854D0E" letter-spacing="0.5">STORAGE TIER (SQLITE: fitflow.db)</text>
+
+                        <!-- Node: Auth Tables -->
+                        <g class="arch-node" id="node-db-auth" onclick="inspectArchComponent('db-auth')">
+                            <rect x="724" y="52" width="264" height="52" rx="5" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.2" />
+                            <text x="736" y="72" font-size="11.5" font-weight="700" fill="#1F2937">users &amp; sessions tables</text>
+                            <text x="736" y="88" font-size="9.5" fill="#713F12">id, email (UNIQUE NOCASE), password_hash, expires_at</text>
+                        </g>
+
+                        <!-- Node: Fitness Records Table -->
+                        <g class="arch-node" id="node-db-fitness" onclick="inspectArchComponent('db-fitness')">
+                            <rect x="724" y="112" width="264" height="60" rx="5" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.2" />
+                            <text x="736" y="132" font-size="11.5" font-weight="700" fill="#1F2937">fitness_records table</text>
+                            <text x="736" y="148" font-size="9.5" fill="#713F12">user_id, record_date, steps, calories, protein, water</text>
+                            <text x="736" y="162" font-size="9.5" fill="#713F12">Constraint: UNIQUE(user_id, record_date)</text>
+                        </g>
+
+                        <!-- Node: Goals & Badges Tables -->
+                        <g class="arch-node" id="node-db-goals" onclick="inspectArchComponent('db-goals')">
+                            <rect x="724" y="180" width="264" height="52" rx="5" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.2" />
+                            <text x="736" y="200" font-size="11.5" font-weight="700" fill="#1F2937">user_goals &amp; achievements</text>
+                            <text x="736" y="216" font-size="9.5" fill="#713F12">Daily targets &bull; Streak counts &bull; Milestone unlocks</text>
+                        </g>
+
+                        <!-- Node: Pipeline Runs Tables -->
+                        <g class="arch-node" id="node-db-pipeline" onclick="inspectArchComponent('db-pipeline')">
+                            <rect x="724" y="240" width="264" height="60" rx="5" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.2" />
+                            <text x="736" y="260" font-size="11.5" font-weight="700" fill="#1F2937">pipeline_runs &amp; run_errors</text>
+                            <text x="736" y="276" font-size="9.5" fill="#713F12">run_id, trigger_type, duration_ms, status, quality_score</text>
+                            <text x="736" y="290" font-size="9.5" fill="#713F12">Row-level error reasons &amp; raw row data</text>
+                        </g>
+
+                        <!-- Node: Phase 5 Quality & Anomaly Tables -->
+                        <g class="arch-node" id="node-db-phase5" onclick="inspectArchComponent('db-phase5')">
+                            <rect x="724" y="308" width="264" height="114" rx="5" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.2" />
+                            <text x="736" y="328" font-size="11.5" font-weight="700" fill="#1F2937">Phase 5 Tables</text>
+                            <text x="736" y="344" font-size="9.5" fill="#713F12">&bull; scheduler_config (interval, next_run_at)</text>
+                            <text x="736" y="358" font-size="9.5" fill="#713F12">&bull; data_quality_reports (4 pillars, details_json)</text>
+                            <text x="736" y="372" font-size="9.5" fill="#713F12">&bull; detected_anomalies (Z-score, baseline_mean, explanation)</text>
+                            <rect x="736" y="388" width="80" height="16" rx="3" fill="#FEF08A" />
+                            <text x="740" y="400" font-size="9" font-weight="700" fill="#854D0E">PHASE 5 READY</text>
+                        </g>
+
+                        <!-- ========================================================= -->
+                        <!-- TIER 4: FUTURE / UNIMPLEMENTED SCOPE (X: 710 - 1000) -->
+                        <!-- ========================================================= -->
+                        <g class="arch-node" id="node-future-scope" onclick="inspectArchComponent('future-scope')">
+                            <rect x="710" y="450" width="292" height="154" rx="8" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="6,4" />
+                            <text x="724" y="472" font-size="11" font-weight="700" fill="#4B5563" letter-spacing="0.5">FUTURE CONSIDERATIONS</text>
+                            
+                            <rect x="724" y="482" width="264" height="48" rx="4" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1" stroke-dasharray="4,3" />
+                            <text x="736" y="502" font-size="11" font-weight="600" fill="#6B7280">Distributed Broker (Celery / Redis)</text>
+                            <text x="736" y="518" font-size="9" fill="#9CA3AF">&empty; Not Implemented (In-process asyncio used)</text>
+
+                            <rect x="724" y="538" width="264" height="48" rx="4" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1" stroke-dasharray="4,3" />
+                            <text x="736" y="558" font-size="11" font-weight="600" fill="#6B7280">Cloud Storage Bucket (AWS S3 / GCS)</text>
+                            <text x="736" y="574" font-size="9" fill="#9CA3AF">&empty; Not Implemented (Local streams used)</text>
+                        </g>
+
+
+                        <!-- ========================================================= -->
+                        <!-- CONNECTING ARROWS & DATA FLOWS -->
+                        <!-- ========================================================= -->
+                        <!-- Flow 1: Client UI -> FitFlowAPI -->
+                        <line x1="123" y1="187" x2="123" y2="208" stroke="#236B50" stroke-width="1.8" marker-end="url(#arch-arrow-green)" />
+
+                        <!-- Flow 2: FitFlowAPI -> FastAPI Backend -->
+                        <path d="M 216 270 L 240 270 L 240 95 L 262 95" fill="none" stroke="#236B50" stroke-width="1.8" marker-end="url(#arch-arrow-green)" />
+
+                        <!-- Flow 3: FitFlowAPI -> Fitness & Analytics API -->
+                        <path d="M 216 270 L 240 270 L 240 120 L 476 120" fill="none" stroke="#236B50" stroke-width="1.8" marker-end="url(#arch-arrow-green)" />
+
+                        <!-- Flow 4: CSV Upload UI -> CSV ETL Pipeline -->
+                        <path d="M 216 407 L 240 407 L 240 225 L 262 225" fill="none" stroke="#236B50" stroke-width="1.8" marker-end="url(#arch-arrow-green)" />
+
+                        <!-- Flow 5: Monitoring UI -> Scheduler & Quality -->
+                        <path d="M 216 535 L 240 535 L 240 517 L 262 517" fill="none" stroke="#236B50" stroke-width="1.8" marker-end="url(#arch-arrow-green)" />
+
+                        <!-- Flow 6: Auth Service -> SQLite users/sessions -->
+                        <line x1="464" y1="78" x2="722" y2="78" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 7: Fitness Engine -> SQLite fitness_records -->
+                        <line x1="678" y1="130" x2="722" y2="130" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 8: ETL Pipeline -> SQLite fitness_records & pipeline_runs -->
+                        <path d="M 678 227 L 700 227 L 700 155 L 722 155" fill="none" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+                        <path d="M 678 245 L 700 245 L 700 270 L 722 270" fill="none" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 9: In-Process Scheduler -> Automated ETL Run -->
+                        <path d="M 364 450 L 364 435 L 364 297" fill="none" stroke="#D99A2B" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#arch-arrow-amber)" />
+
+                        <!-- Flow 10: ETL Service -> Data Quality & Anomaly Engine -->
+                        <line x1="364" y1="295" x2="364" y2="313" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+                        <path d="M 470 295 L 470 305 L 578 305 L 578 313" fill="none" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 11: Data Quality -> data_quality_reports table -->
+                        <path d="M 464 372 L 700 372 L 700 345 L 722 345" fill="none" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 12: Anomaly Engine -> detected_anomalies table -->
+                        <line x1="678" y1="372" x2="722" y2="372" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 13: Scheduler -> scheduler_config table -->
+                        <path d="M 464 517 L 700 517 L 700 328 L 722 328" fill="none" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 14: Telemetry -> pipeline_runs table -->
+                        <path d="M 678 517 L 706 517 L 706 280 L 722 280" fill="none" stroke="#2F7DB3" stroke-width="1.8" marker-end="url(#arch-arrow-blue)" />
+
+                        <!-- Flow 15: Dashed to Future Scope -->
+                        <path d="M 464 560 L 706 560 L 706 505 L 722 505" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arch-arrow-dashed)" />
+                    </svg>
+                </div>
+
+                <!-- Inspector / Component Details Panel -->
+                <div class="arch-inspector-panel" id="archInspectorPanel">
+                    <!-- Populated dynamically by script.js -->
+                </div>
+            </div>
+
+            <div class="modal-footer" style="padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 11.5px; color: var(--color-text-secondary);">
+                    Tip: Click any component box above to inspect source code references and data contracts.
+                </span>
+                <button type="button" class="btn btn-primary btn-sm" onclick="closeArchitectureModal()">Close Diagram</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- ROADMAP PREVIEW MODAL -->
+    <div class="modal-backdrop" id="phaseModalBackdrop">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="phaseModalTitle">
+            <div class="modal-header">
+                <h3 id="phaseModalTitle">Feature Roadmap</h3>
+                <button type="button" class="modal-close-btn" onclick="closePhaseModal()" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body" id="phaseModalBody">
+                <!-- Content set by showPhaseModal() -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closePhaseModal()">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API SETTINGS MODAL -->
+    <div class="modal-backdrop" id="settingsModalBackdrop">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+            <div class="modal-header">
+                <h3 id="settingsModalTitle">Backend API Settings</h3>
+                <button type="button" class="modal-close-btn" onclick="closeSettingsModal()" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="settingsApiUrl">FastAPI Endpoint URL</label>
+                    <input type="text" id="settingsApiUrl" class="form-control" placeholder="http://127.0.0.1:8000">
+                    <span class="form-hint">Default FastAPI port is 8000 (or 8002). FitFlow auto-detects running ports.</span>
+                </div>
+                <div style="margin-top: 14px; display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="testCustomApiUrl()">Test Connection</button>
+                    <span id="settingsTestResult" style="font-size: 12px; display: flex; align-items: center;"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveSettings()">Save & Reconnect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTHENTICATION MODAL (Phase 2 Login & Registration) -->
+    <div class="modal-backdrop" id="authModalBackdrop">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+            <div class="modal-header">
+                <h3 id="authModalTitle">FitFlow Account</h3>
+                <button type="button" class="modal-close-btn" onclick="closeAuthModal()" aria-label="Close modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Auth Tabs -->
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthTab('login')">Sign In</button>
+                    <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthTab('register')">Create Account</button>
+                </div>
+
+                <!-- Feedback Banner -->
+                <div class="auth-alert" id="authAlertBox">
+                    <span id="authAlertMsg"></span>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="analyst@example.com" required autocomplete="username">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btnLoginSubmit" style="width: 100%;">
+                        <span id="btnLoginSubmitText">Sign In</span>
+                    </button>
+                    <div class="auth-switch-text">
+                        Don't have an account? <a onclick="switchAuthTab('register')">Register here</a>
+                    </div>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="registerForm" onsubmit="handleRegisterSubmit(event)" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="regFullName">Full Name</label>
+                        <input type="text" id="regFullName" class="form-control" placeholder="Alex Morgan" required autocomplete="name">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="regEmail">Email Address</label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="alex@example.com" required autocomplete="username">
+                        <span class="form-hint">Used for account login and notifications</span>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" class="form-control" placeholder="Minimum 8 characters" minlength="8" required autocomplete="new-password">
+                        <span class="form-hint">Must be at least 8 characters</span>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" class="form-control" placeholder="Re-enter password" minlength="8" required autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btnRegisterSubmit" style="width: 100%;">
+                        <span id="btnRegisterSubmitText">Create Account</span>
+                    </button>
+                    <div class="auth-switch-text">
+                        Already have an account? <a onclick="switchAuthTab('login')">Sign In</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIPELINE ERROR DIAGNOSTICS MODAL (Phase 4) -->
+    <div class="modal-backdrop" id="pipelineErrorModalBackdrop">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pipelineErrorModalTitle" style="max-width: 720px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="pipelineErrorModalTitle">Pipeline Error Diagnostics</h3>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;" id="pipelineErrorModalSubtitle">
+                        Detailed row-level validation errors
+                    </p>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closePipelineErrorModal()" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="max-height: 380px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                    <table class="error-diagnostics-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 70px;">Row #</th>
+                                <th style="width: 120px;">Field</th>
+                                <th>Reason</th>
+                                <th style="width: 220px;">Raw Row Preview</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pipelineErrorModalTbody">
+                            <!-- Populated dynamically by script.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadErrorCsv" onclick="downloadCurrentRunErrors()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download Errors CSV</span>
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="closePipelineErrorModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

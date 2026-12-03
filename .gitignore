@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

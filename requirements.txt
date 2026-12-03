@@ -1,0 +1,7 @@
+
+fastapi
+uvicorn
+bcrypt
+email-validator
+pytest
+httpx
