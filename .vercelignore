@@ -1,0 +1,43 @@
+# Version control & virtual environments
+.git/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+
+# Test suites & coverage artifacts
+tests/
+test_*.py
+staging_smoke_test.py
+.coverage
+coverage.xml
+htmlcov/
+
+# Local SQLite databases, backups, journals & WAL/SHM sidecars
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.bak
+*.tmp
+*.log
+
+# Local environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Non-Vercel deployment files, docs & sample CSVs
+render.yaml
+README.md
+sample_*.csv
+.DS_Store
+Thumbs.db

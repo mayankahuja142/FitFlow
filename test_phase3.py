@@ -22,25 +22,26 @@ import main
 
 @pytest.fixture(scope="module", autouse=True)
 def isolated_test_database():
-    """Use isolated DB copy so live data is not affected."""
-    backup_path = os.path.join(CURRENT_DIR, "fitflow.db.phase2.bak")
-    if not os.path.exists(backup_path):
-        backup_path = os.path.join(CURRENT_DIR, "fitflow.db.phase1.bak")
+    """Use isolated temporary SQLite DB so local fitflow.db and remote Turso are never affected."""
     temp_dir = tempfile.mkdtemp()
     test_db_path = os.path.join(temp_dir, "test_p3.db")
-    if os.path.exists(backup_path):
-        shutil.copyfile(backup_path, test_db_path)
-    else:
-        # create empty
-        import sqlite3
-        sqlite3.connect(test_db_path).close()
+    import sqlite3
+    sqlite3.connect(test_db_path).close()
 
+    prev_url = os.environ.pop("TURSO_DATABASE_URL", None)
+    prev_token = os.environ.pop("TURSO_AUTH_TOKEN", None)
     original_db = main.DB_NAME
     main.DB_NAME = test_db_path
     main.init_and_migrate_database()
-    yield test_db_path
-    main.DB_NAME = original_db
-    shutil.rmtree(temp_dir, ignore_errors=True)
+    try:
+        yield test_db_path
+    finally:
+        main.DB_NAME = original_db
+        if prev_url is not None:
+            os.environ["TURSO_DATABASE_URL"] = prev_url
+        if prev_token is not None:
+            os.environ["TURSO_AUTH_TOKEN"] = prev_token
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 @pytest.fixture(scope="module")
@@ -56,7 +57,7 @@ def client():
 def test_p2_regression_health(client):
     """Phase 2 regression: public endpoints still work."""
     assert client.get("/health").json() == {"status": "healthy"}
-    assert client.get("/").json()["status"] == "Running"
+    assert client.get("/api/info").json()["status"] == "Running"
 
 
 def test_p2_regression_auth_flow(client):

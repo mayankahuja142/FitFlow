@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "bom1"
+  ],
+  "functions": {
+    "main.py": {
+      "excludeFiles": "{.git/**,.venv/**,venv/**,__pycache__/**,.pytest_cache/**,tests/**,test_*.py,staging_smoke_test.py,*.db,*.db-*,*.sqlite*,render.yaml,README.md,sample_*.csv,.env,.env.*}"
+    }
+  },
+  "framework": "fastapi",
+  "schedules": {
+    "fitflow-etl-tick": {
+      "schedule": "*/15 * * * *",
+      "path": "/internal/scheduler/tick",
+      "requestMethod": "POST"
+    }
+  }
+}

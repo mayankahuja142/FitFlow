@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
@@ -129,8 +129,9 @@
 
             <div class="sidebar-footer">
                 <div class="system-status-indicator">
-                    <span class="status-dot offline" id="sidebarStatusDot"></span>
+                    <span class="status-dot checking" id="sidebarStatusDot"></span>
                     <span id="sidebarStatusText">Checking API...</span>
+                    <button type="button" class="sidebar-retry-btn" id="sidebarRetryBtn" onclick="retryBackendConnection()" style="display: none;">Retry</button>
                 </div>
             </div>
         </aside>
@@ -195,6 +196,17 @@
 
             <!-- DASHBOARD CONTENT -->
             <main class="dashboard-content" id="overview">
+                <!-- Server Connection / Cold-Start Wake-Up Banner -->
+                <div id="serverStatusBanner" class="auth-callout-banner server-status-banner" style="display: none;" role="status" aria-live="polite">
+                    <div class="auth-callout-text">
+                        <span class="status-dot checking" id="serverBannerDot" style="flex-shrink: 0;"></span>
+                        <span id="serverBannerMessage">Waking up FitFlow server. The first visit may take around a minute.</span>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnRetryServer" onclick="retryBackendConnection()" style="display: none;">
+                        Retry Connection
+                    </button>
+                </div>
+
                 <!-- Unauthenticated Callout Banner -->
                 <div id="unauthBanner" class="auth-callout-banner" style="display: none;">
                     <div class="auth-callout-text">
@@ -620,10 +632,10 @@
                                     Click or Drag & Drop Fitness CSV Dataset
                                 </h4>
                                 <p style="font-size: 12.5px; color: var(--color-text-secondary);">
-                                    Supports standard comma-separated fitness files with dates, steps, calories, protein, and water (Max 10 MB).
+                                    Supports standard comma-separated fitness files with dates, steps, calories, protein, and water (Maximum CSV file size: 3.5 MB).
                                 </p>
                             </div>
-                            <span class="table-badge badge-neutral" style="font-size: 11px;">Max File Size: 10 MB</span>
+                            <span class="table-badge badge-neutral" style="font-size: 11px;">Max File Size: 3.5 MB</span>
                         </div>
 
                         <!-- Selected File Info Pill -->
@@ -785,7 +797,7 @@
                                 <span class="table-badge badge-primary" style="font-weight: 700;">Phase 5</span>
                             </div>
                             <p style="margin-top: 4px; color: var(--color-text-secondary); font-size: 13px;">
-                                Continuous in-process scheduling, four-pillar quality scoring, statistical anomaly detection, and automated telemetry.
+                                Automated scheduled ETL (via Vercel Schedules in production), four-pillar quality scoring, statistical anomaly detection, and telemetry.
                             </p>
                         </div>
                         <div style="display: flex; gap: 8px;">
@@ -817,7 +829,7 @@
                                         <circle cx="12" cy="12" r="10"></circle>
                                         <polyline points="12 6 12 12 14 14"></polyline>
                                     </svg>
-                                    <h4 style="margin: 0; font-size: 14px;">In-Process Scheduler</h4>
+                                    <h4 style="margin: 0; font-size: 14px;">Automated ETL Scheduler</h4>
                                 </div>
                                 <span class="table-badge badge-neutral" id="schedActiveBadge">Inactive</span>
                             </div>
@@ -837,12 +849,17 @@
                                         <option value="360">Every 6 hours</option>
                                         <option value="1440">Every 24 hours (Daily)</option>
                                     </select>
+                                    <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 5px; line-height: 1.4;">
+                                        Vercel Schedules check due jobs every ~15 minutes with up to 15 minutes Hobby jitter, so automated run times are approximate rather than exact to the minute.
+                                    </div>
                                 </div>
 
                                 <div style="font-size: 11.5px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 12px; background: var(--color-background); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
-                                    <div><strong>Next Run:</strong> <span id="schedNextRunTime">--</span></div>
-                                    <div><strong>Last Run:</strong> <span id="schedLastRunTime">--</span></div>
-                                    <div><strong>Worker Status:</strong> <span id="schedSystemMsg">Checking...</span></div>
+                                    <div><strong>Job State:</strong> <span class="table-badge badge-neutral" id="schedJobStateBadge">Disabled</span></div>
+                                    <div><strong>Next Expected Run:</strong> <span id="schedNextRunTime">--</span></div>
+                                    <div><strong>Last Successful Run:</strong> <span id="schedLastRunTime">--</span></div>
+                                    <div id="schedLastErrorRow" style="display: none; color: #B91C1C;"><strong>Last Failure:</strong> <span id="schedLastErrorMsg"></span></div>
+                                    <div><strong>Status:</strong> <span id="schedSystemMsg">Checking...</span></div>
                                 </div>
 
                                 <button type="button" class="btn btn-secondary btn-sm" id="btnSaveSchedule" onclick="saveSchedulerConfig()" style="width: 100%;">
@@ -1121,7 +1138,7 @@
                                     </svg>
                                     <span>API Endpoint</span>
                                 </div>
-                                <span class="pipeline-item-val" id="apiEndpointLabel">127.0.0.1:8001</span>
+                                <span class="pipeline-item-val" id="apiEndpointLabel">Same Origin</span>
                             </div>
                         </div>
 
@@ -1209,11 +1226,11 @@
                     <span style="font-weight: 700; color: var(--color-text-main); margin-right: 4px;">Topology Legend:</span>
                     <span style="display: inline-flex; align-items: center; gap: 6px;">
                         <span style="width: 12px; height: 12px; background: #E8F5E9; border: 1.5px solid #236B50; border-radius: 2px;"></span>
-                        <span>Client Tier (Port 3000)</span>
+                        <span>Client Tier (Same-Origin)</span>
                     </span>
                     <span style="display: inline-flex; align-items: center; gap: 6px;">
                         <span style="width: 12px; height: 12px; background: #EDF5FA; border: 1.5px solid #2F7DB3; border-radius: 2px;"></span>
-                        <span>Backend API &amp; ETL (Port 8001)</span>
+                        <span>Backend API &amp; ETL (FastAPI)</span>
                     </span>
                     <span style="display: inline-flex; align-items: center; gap: 6px;">
                         <span style="width: 12px; height: 12px; background: #FEF9C3; border: 1.5px solid #CA8A04; border-radius: 2px;"></span>
@@ -1258,7 +1275,7 @@
                         <!-- TIER 1: FRONTEND CLIENT (X: 18 - 228) -->
                         <!-- ========================================================= -->
                         <rect x="18" y="16" width="210" height="588" rx="8" fill="#F4F9F6" stroke="#CBE4D6" stroke-width="1.5" />
-                        <text x="32" y="38" font-size="12" font-weight="700" fill="#236B50" letter-spacing="0.5">FRONTEND CLIENT (PORT 3000)</text>
+                        <text x="32" y="38" font-size="12" font-weight="700" fill="#236B50" letter-spacing="0.5">FRONTEND CLIENT (SAME-ORIGIN)</text>
 
                         <!-- Node: UI Dashboard -->
                         <g class="arch-node" id="node-ui-dashboard" onclick="inspectArchComponent('ui-dashboard')">
@@ -1277,8 +1294,8 @@
                             <rect x="30" y="210" width="186" height="120" rx="6" fill="#FFFFFF" stroke="#236B50" stroke-width="1.5" />
                             <text x="42" y="232" font-size="12.5" font-weight="700" fill="#1F2937">FitFlowAPI (api.js)</text>
                             <text x="42" y="250" font-size="10.5" fill="#4B5563">&bull; Cookie Auth Management</text>
-                            <text x="42" y="266" font-size="10.5" fill="#4B5563">&bull; Candidate Port Probing</text>
-                            <text x="42" y="282" font-size="10.5" fill="#4B5563">&bull; Timeout &amp; Error Handling</text>
+                            <text x="42" y="266" font-size="10.5" fill="#4B5563">&bull; Same-Origin Relative API</text>
+                            <text x="42" y="282" font-size="10.5" fill="#4B5563">&bull; Wake-Up &amp; Error Handling</text>
                             <rect x="42" y="296" width="80" height="20" rx="3" fill="#E8F5E9" />
                             <text x="48" y="310" font-size="9.5" font-weight="700" fill="#236B50">&check; IMPLEMENTED</text>
                         </g>
@@ -1310,7 +1327,7 @@
                         <!-- TIER 2: FASTAPI BACKEND & SERVICES (X: 250 - 680) -->
                         <!-- ========================================================= -->
                         <rect x="250" y="16" width="440" height="588" rx="8" fill="#F0F7FB" stroke="#BFDBFE" stroke-width="1.5" />
-                        <text x="264" y="38" font-size="12" font-weight="700" fill="#2F7DB3" letter-spacing="0.5">BACKEND SERVICES &amp; ETL (FASTAPI PORT 8001)</text>
+                        <text x="264" y="38" font-size="12" font-weight="700" fill="#2F7DB3" letter-spacing="0.5">BACKEND SERVICES &amp; ETL (FASTAPI)</text>
 
                         <!-- Node: Auth & Session Guard -->
                         <g class="arch-node" id="node-auth-service" onclick="inspectArchComponent('auth-service')">
@@ -1362,7 +1379,7 @@
                             <text x="604" y="215" font-size="10" font-weight="700" fill="#1E293B">4. Audit</text>
                             <text x="604" y="232" font-size="8.5" fill="#64748B">Error CSV</text>
 
-                            <text x="278" y="272" font-size="10.5" fill="#4B5563">10 MB limit &bull; Formula Injection Defense &bull; Atomic Transactions</text>
+                            <text x="278" y="272" font-size="10.5" fill="#4B5563">3.5 MB multipart limit &bull; Formula Injection Defense &bull; Atomic Transactions</text>
                             <rect x="278" y="277" width="75" height="14" rx="2" fill="#E0F2FE" />
                             <text x="282" y="287" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
                         </g>
@@ -1391,14 +1408,14 @@
                             <text x="494" y="415" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
                         </g>
 
-                        <!-- Node: In-Process Scheduler -->
+                        <!-- Node: Automated ETL Scheduler -->
                         <g class="arch-node" id="node-scheduler-service" onclick="inspectArchComponent('scheduler-service')">
                             <rect x="264" y="450" width="200" height="135" rx="6" fill="#FFFFFF" stroke="#2F7DB3" stroke-width="1.5" />
-                            <text x="276" y="472" font-size="12" font-weight="700" fill="#1F2937">In-Process Scheduler</text>
-                            <text x="276" y="490" font-size="10" fill="#4B5563">&bull; Asyncio Background Loop</text>
-                            <text x="276" y="504" font-size="10" fill="#4B5563">&bull; Config: 15m, 30m, 1h, 6h, 24h</text>
-                            <text x="276" y="518" font-size="10" fill="#4B5563">&bull; Startup &amp; Shutdown Hooks</text>
-                            <text x="276" y="532" font-size="10" fill="#4B5563">&bull; Singleton Worker Guard</text>
+                            <text x="276" y="472" font-size="12" font-weight="700" fill="#1F2937">Automated ETL Scheduler</text>
+                            <text x="276" y="490" font-size="10" fill="#4B5563">&bull; Vercel 15m Tick (/internal)</text>
+                            <text x="276" y="504" font-size="10" fill="#4B5563">&bull; Intervals: 15m, 30m, 1h, 6h, 24h</text>
+                            <text x="276" y="518" font-size="10" fill="#4B5563">&bull; Durable Leases &amp; Retries</text>
+                            <text x="276" y="532" font-size="10" fill="#4B5563">&bull; Approximate Timing (&plusmn;15m)</text>
                             <rect x="276" y="555" width="75" height="14" rx="2" fill="#E0F2FE" />
                             <text x="280" y="565" font-size="8.5" font-weight="700" fill="#0369A1">IMPLEMENTED</text>
                         </g>
@@ -1567,23 +1584,23 @@
     <div class="modal-backdrop" id="settingsModalBackdrop">
         <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
             <div class="modal-header">
-                <h3 id="settingsModalTitle">Backend API Settings</h3>
+                <h3 id="settingsModalTitle">Backend API Connection</h3>
                 <button type="button" class="modal-close-btn" onclick="closeSettingsModal()" aria-label="Close modal">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="settingsApiUrl">FastAPI Endpoint URL</label>
-                    <input type="text" id="settingsApiUrl" class="form-control" placeholder="http://127.0.0.1:8000">
-                    <span class="form-hint">Default FastAPI port is 8000 (or 8002). FitFlow auto-detects running ports.</span>
+                    <label for="settingsApiUrl">Active Same-Origin Endpoint</label>
+                    <input type="text" id="settingsApiUrl" class="form-control" readonly>
+                    <span class="form-hint">FitFlow communicates over the same origin serving this page for secure HttpOnly session cookies.</span>
                 </div>
-                <div style="margin-top: 14px; display: flex; gap: 8px;">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="testCustomApiUrl()">Test Connection</button>
+                <div style="margin-top: 14px; display: flex; gap: 8px; align-items: center;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnTestApiConnection" onclick="testCustomApiUrl()">Test Connection</button>
                     <span id="settingsTestResult" style="font-size: 12px; display: flex; align-items: center;"></span>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="saveSettings()">Save & Reconnect</button>
+                <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">Close</button>
+                <button type="button" class="btn btn-primary" onclick="saveSettings()">Reconnect</button>
             </div>
         </div>
     </div>
@@ -1702,7 +1719,7 @@
 
     <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="api.js"></script>
-    <script src="script.js"></script>
+    <script src="/api.js"></script>
+    <script src="/script.js"></script>
 </body>
 </html>

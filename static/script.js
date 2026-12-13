@@ -21,7 +21,6 @@ const AppState = {
     achievements: [],
     pipeline: {
         selectedFile: null,
-        csvText: "",
         previewData: null,
         currentRunIdForErrors: null,
         runs: []
@@ -50,7 +49,23 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeDateControls();
     initializeSidebar();
     initializeEventListeners();
-    
+
+    if (typeof FitFlowAPI.setSlowWakeupHandler === "function") {
+        FitFlowAPI.setSlowWakeupHandler((payload = {}) => {
+            if (payload.active) {
+                const seconds = Math.max(1, Math.round((payload.elapsedMs || 4000) / 1000));
+                updateApiStatusUI("checking", `Waking server (${seconds}s)...`);
+                showServerStatusBanner(
+                    "waking",
+                    "Waking up FitFlow server. The first visit may take around a minute.",
+                    false
+                );
+            } else if (payload.ok) {
+                hideServerStatusBanner();
+            }
+        });
+    }
+
     // Initial health check & data load
     checkBackendHealthAndLoad();
 });
@@ -192,30 +207,88 @@ function initializeEventListeners() {
 // DATA LOADING & HEALTH CHECKS
 // ==========================================================================
 
+function showServerStatusBanner(mode, message, showRetry = false) {
+    const banner = document.getElementById("serverStatusBanner");
+    const dot = document.getElementById("serverBannerDot");
+    const msgEl = document.getElementById("serverBannerMessage");
+    const retryBtn = document.getElementById("btnRetryServer");
+    if (!banner || !msgEl) return;
+
+    banner.className = `auth-callout-banner server-status-banner ${mode}`;
+    banner.style.display = "flex";
+    if (dot) {
+        dot.className = mode === "waking" ? "status-dot checking" : "status-dot offline";
+    }
+    msgEl.textContent = message;
+    if (retryBtn) {
+        retryBtn.style.display = showRetry ? "inline-flex" : "none";
+        retryBtn.disabled = false;
+    }
+}
+
+function hideServerStatusBanner() {
+    const banner = document.getElementById("serverStatusBanner");
+    if (banner) {
+        banner.style.display = "none";
+    }
+}
+
+async function retryBackendConnection() {
+    const retryBtn = document.getElementById("btnRetryServer");
+    const sidebarRetryBtn = document.getElementById("sidebarRetryBtn");
+    if (retryBtn) retryBtn.disabled = true;
+    if (sidebarRetryBtn) sidebarRetryBtn.disabled = true;
+
+    try {
+        await checkBackendHealthAndLoad();
+    } finally {
+        if (retryBtn) retryBtn.disabled = false;
+        if (sidebarRetryBtn) sidebarRetryBtn.disabled = false;
+    }
+}
+
 /**
  * Perform backend health check and initiate data fetch
  */
 async function checkBackendHealthAndLoad() {
+    hideServerStatusBanner();
     updateApiStatusUI("checking", "Connecting to API...");
+
+    const hostLabel = window.location.host || "Same Origin";
+    const endpointLabel = document.getElementById("apiEndpointLabel");
+    if (endpointLabel) {
+        endpointLabel.textContent = hostLabel;
+    }
 
     try {
         const health = await FitFlowAPI.checkHealth();
         if (health.ok) {
-            updateApiStatusUI("online", `Connected: ${new URL(health.url).port || "80"}`);
-            const endpointLabel = document.getElementById("apiEndpointLabel");
-            if (endpointLabel) {
-                endpointLabel.textContent = health.url.replace(/^https?:\/\//, "");
+            hideServerStatusBanner();
+            updateApiStatusUI("online", `Connected: ${hostLabel}`);
+            if (health.wasSlow) {
+                showToast("FitFlow server is awake and connected.", "success");
             }
             // Check session authentication and load data
-            await refreshDashboardData();
+            await refreshDashboardData({ skipHealthFallback: true });
         } else {
-            updateApiStatusUI("offline", "Backend Offline");
-            showToast(health.error || "Could not reach FastAPI backend.", "error");
+            const offlineMsg = health.isTimeout
+                ? "Server wake-up timed out. Cold starts can take around a minute — please retry."
+                : (health.error || "Could not reach the FitFlow server. Please try again.");
+            updateApiStatusUI("offline", health.isTimeout ? "Wake-up Timed Out" : "Backend Offline");
+            showServerStatusBanner("error", offlineMsg, true);
+            const dateBadge = document.getElementById("dateStatusLabel");
+            if (dateBadge && !AppState.isAuthenticated) {
+                dateBadge.textContent = "Server Unavailable";
+                dateBadge.className = "badge badge-neutral";
+            }
+            showToast(offlineMsg, "error", 6000);
         }
     } catch (err) {
         updateApiStatusUI("offline", "Connection Failed");
         console.error("Backend health error:", err);
-        showToast("Backend connection error. Please verify server is running.", "error");
+        const offlineMsg = formatApiErrorMessage(err, "Backend connection error. Please verify the server is running.");
+        showServerStatusBanner("error", offlineMsg, true);
+        showToast(offlineMsg, "error", 6000);
     }
 }
 
@@ -226,19 +299,24 @@ function updateApiStatusUI(status, label) {
     const dot = document.getElementById("sidebarStatusDot");
     const text = document.getElementById("sidebarStatusText");
     const pipelineBadge = document.getElementById("pipelineStatusBadge");
+    const sidebarRetryBtn = document.getElementById("sidebarRetryBtn");
 
     if (dot && text) {
         dot.className = `status-dot ${status}`;
         text.textContent = label;
     }
 
+    if (sidebarRetryBtn) {
+        sidebarRetryBtn.style.display = status === "offline" ? "inline-flex" : "none";
+    }
+
     if (pipelineBadge) {
         if (status === "online") {
             pipelineBadge.className = "table-badge badge-success";
-            pipelineBadge.textContent = "SQLite Active";
+            pipelineBadge.textContent = "Database Active";
         } else if (status === "checking") {
             pipelineBadge.className = "table-badge badge-warning";
-            pipelineBadge.textContent = "Probing...";
+            pipelineBadge.textContent = "Waking / Checking...";
         } else {
             pipelineBadge.className = "table-badge badge-neutral";
             pipelineBadge.textContent = "Disconnected";
@@ -259,6 +337,9 @@ async function checkAuthStatus() {
     } catch (err) {
         AppState.isAuthenticated = false;
         AppState.currentUser = null;
+        if (err.isTimeout || err.isNetworkError || err.isTransientServerError) {
+            throw err;
+        }
         updateAuthUI(false);
         return false;
     }
@@ -405,12 +486,18 @@ async function loadDailyRecord(dateStr) {
 /**
  * Refresh all dashboard components: single day record + history + charts
  */
-async function refreshDashboardData() {
+async function refreshDashboardData(options = {}) {
+    if (!options.skipHealthFallback && !FitFlowAPI.getConnectionStatus()) {
+        await checkBackendHealthAndLoad();
+        return;
+    }
+
     const refreshBtn = document.getElementById("btnRefreshAll");
     if (refreshBtn) refreshBtn.disabled = true;
 
     try {
         await checkAuthStatus();
+        hideServerStatusBanner();
 
         if (AppState.isAuthenticated) {
             await Promise.all([
@@ -432,6 +519,15 @@ async function refreshDashboardData() {
         }
     } catch (err) {
         console.error("Refresh failed:", err);
+        const msg = formatApiErrorMessage(err, "Unable to reach the FitFlow server. Please retry.");
+        updateApiStatusUI("offline", err.isTimeout ? "Wake-up Timed Out" : "Connection Lost");
+        showServerStatusBanner("error", msg, true);
+        const dateBadge = document.getElementById("dateStatusLabel");
+        if (dateBadge) {
+            dateBadge.textContent = "Server Unavailable";
+            dateBadge.className = "badge badge-neutral";
+        }
+        showToast(msg, "error", 6000);
     } finally {
         if (refreshBtn) refreshBtn.disabled = false;
     }
@@ -994,7 +1090,11 @@ async function handleFormSubmit(event) {
             showToast("Session expired. Please sign in again.", "error");
             openAuthModal("login");
         } else {
-            showToast(err.message || "Failed to save fitness record.", "error");
+            const msg = formatApiErrorMessage(err, "Failed to save fitness record.", true);
+            if (err.isTimeout || err.isNetworkError || err.isTransientServerError) {
+                showServerStatusBanner("error", msg, true);
+            }
+            showToast(msg, "error", 6000);
         }
     } finally {
         if (submitBtn) submitBtn.disabled = false;
@@ -1098,7 +1198,7 @@ async function handleLoginSubmit(event) {
         showToast(`Welcome back, ${resp.user.full_name}!`, "success");
         await refreshDashboardData();
     } catch (err) {
-        showAuthAlert(err.message || "Invalid email or password.", "error");
+        showAuthAlert(formatApiErrorMessage(err, "Invalid email or password.", true), "error");
     } finally {
         if (btn) btn.disabled = false;
         if (btnText) btnText.textContent = "Sign In";
@@ -1154,7 +1254,7 @@ async function handleRegisterSubmit(event) {
         showToast(`Account created! Welcome, ${resp.user.full_name}!`, "success");
         await refreshDashboardData();
     } catch (err) {
-        showAuthAlert(err.message || "Registration failed. Please check your inputs.", "error");
+        showAuthAlert(formatApiErrorMessage(err, "Registration failed. Please check your inputs.", true), "error");
     } finally {
         if (btn) btn.disabled = false;
         if (btnText) btnText.textContent = "Create Account";
@@ -1189,7 +1289,22 @@ function handleNavMyActivity() {
 // TOAST NOTIFICATIONS
 // ==========================================================================
 
-function showToast(message, type = "success") {
+function formatApiErrorMessage(err, fallback, preserveNote = false) {
+    if (!err) return fallback;
+    const suffix = preserveNote ? " Your entered data has been preserved." : "";
+    if (err.isTimeout) {
+        return `Server took too long to respond (cold starts can take around a minute). Please retry.${suffix}`;
+    }
+    if (err.isTransientServerError) {
+        return `The server is starting up or temporarily unavailable. Please try again shortly.${suffix}`;
+    }
+    if (err.isNetworkError) {
+        return `Unable to reach the FitFlow server. Check your connection and retry.${suffix}`;
+    }
+    return err.message || fallback;
+}
+
+function showToast(message, type = "success", durationMs = 4000) {
     const container = document.getElementById("toast-container");
     if (!container) return;
 
@@ -1200,6 +1315,8 @@ function showToast(message, type = "success") {
         ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--color-success); flex-shrink: 0;"><polyline points="20 6 9 17 4 12"></polyline></svg>`
         : type === "warning"
         ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--color-warning); flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+        : type === "info"
+        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--color-primary); flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`
         : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--color-error); flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
 
     toast.innerHTML = `
@@ -1214,7 +1331,7 @@ function showToast(message, type = "success") {
         if (toast.parentElement) {
             toast.remove();
         }
-    }, 4000);
+    }, durationMs);
 }
 
 // ==========================================================================
@@ -1254,7 +1371,7 @@ function openSettingsModal() {
     const input = document.getElementById("settingsApiUrl");
     const resultSpan = document.getElementById("settingsTestResult");
 
-    if (input) input.value = FitFlowAPI.getBaseUrl();
+    if (input) input.value = FitFlowAPI.getBaseUrl() || window.location.origin;
     if (resultSpan) resultSpan.textContent = "";
     if (backdrop) backdrop.classList.add("open");
 }
@@ -1265,37 +1382,36 @@ function closeSettingsModal() {
 }
 
 async function testCustomApiUrl() {
-    const input = document.getElementById("settingsApiUrl");
     const resultSpan = document.getElementById("settingsTestResult");
-    if (!input || !resultSpan) return;
+    const testBtn = document.getElementById("btnTestApiConnection");
+    if (!resultSpan) return;
 
-    resultSpan.textContent = "Testing...";
+    resultSpan.textContent = "Checking same-origin /health...";
     resultSpan.style.color = "var(--color-text-secondary)";
+    if (testBtn) testBtn.disabled = true;
 
     try {
-        const testUrl = input.value.trim().replace(/\/+$/, "");
-        const resp = await fetch(`${testUrl}/health`, { signal: AbortSignal.timeout(2000) });
-        if (resp.ok) {
-            resultSpan.textContent = "✓ Connected healthy!";
+        const health = await FitFlowAPI.checkHealth();
+        if (health.ok) {
+            resultSpan.textContent = "✓ Connected healthy (same origin)!";
             resultSpan.style.color = "var(--color-success)";
         } else {
-            resultSpan.textContent = "✗ Unreachable (Status " + resp.status + ")";
+            resultSpan.textContent = `✗ ${health.error || "Unreachable"}`;
             resultSpan.style.color = "var(--color-error)";
         }
     } catch (_) {
         resultSpan.textContent = "✗ Connection failed";
         resultSpan.style.color = "var(--color-error)";
+    } finally {
+        if (testBtn) testBtn.disabled = false;
     }
 }
 
 function saveSettings() {
-    const input = document.getElementById("settingsApiUrl");
-    if (input && input.value.trim()) {
-        FitFlowAPI.setBaseUrl(input.value.trim());
-        closeSettingsModal();
-        checkBackendHealthAndLoad();
-        showToast("API Endpoint saved. Reconnecting...", "success");
-    }
+    FitFlowAPI.setBaseUrl("");
+    closeSettingsModal();
+    retryBackendConnection();
+    showToast("Reconnecting to same-origin API...", "info");
 }
 
 // ==========================================================================
@@ -1739,7 +1855,7 @@ async function handleGoalsSubmit(event) {
         }
     } catch (err) {
         console.error("Error saving goals:", err);
-        showToast(err.message || "Failed to update fitness goals.", "error");
+        showToast(formatApiErrorMessage(err, "Failed to update fitness goals.", true), "error", 6000);
     } finally {
         if (saveBtn) saveBtn.disabled = false;
     }
@@ -1968,6 +2084,8 @@ function renderAchievementCards(achievements) {
 // PHASE 4: DATASET INGESTION, ETL PIPELINE & VALIDATION MONITORING
 // ==========================================================================
 
+const MAX_CSV_UPLOAD_BYTES = 3500000; // Exact 3.5 MB raw CSV limit (3,500,000 bytes)
+
 /**
  * Handle CSV file selection (via browse dialog or drag-and-drop)
  */
@@ -1982,17 +2100,22 @@ async function handleFileSelect(event) {
     if (!files || !files.length) return;
 
     const file = files[0];
-    const maxBytes = 10 * 1024 * 1024; // 10 MB
 
-    if (file.size > maxBytes) {
-        showToast(`File size (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds 10 MB limit.`, "error");
-        clearSelectedFile();
+    if (file.size > MAX_CSV_UPLOAD_BYTES) {
+        showToast(
+            `Maximum CSV file size: 3.5 MB (${MAX_CSV_UPLOAD_BYTES.toLocaleString()} bytes). Selected file is ${(file.size / 1000000).toFixed(2)} MB.`,
+            "error",
+            6000
+        );
+        const fileInput = document.getElementById("csvFileInput");
+        if (fileInput) fileInput.value = "";
         return;
     }
 
     if (!file.name.toLowerCase().endsWith(".csv") && file.type && !file.type.includes("csv") && !file.type.includes("text")) {
         showToast("Please select a valid .csv file.", "error");
-        clearSelectedFile();
+        const fileInput = document.getElementById("csvFileInput");
+        if (fileInput) fileInput.value = "";
         return;
     }
 
@@ -2002,41 +2125,34 @@ async function handleFileSelect(event) {
     const pillWrap = document.getElementById("pipelineFilePillWrap");
     const nameEl = document.getElementById("pipelineFileName");
     const sizeEl = document.getElementById("pipelineFileSize");
+    const dropzone = document.getElementById("pipelineDropzone");
 
     if (nameEl) nameEl.textContent = file.name;
     if (sizeEl) sizeEl.textContent = `(${(file.size / 1024).toFixed(1)} KB)`;
     if (pillWrap) pillWrap.style.display = "flex";
+    if (dropzone) dropzone.classList.add("uploading");
 
-    // Read CSV via standard FileReader
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-        const text = e.target.result;
-        AppState.pipeline.csvText = text;
+    try {
+        showToast(`Uploading and inspecting ${file.name}...`, "info");
+        const preview = await FitFlowAPI.previewPipeline(file, {
+            filename: file.name,
+            maxPreviewRows: 10
+        });
 
-        try {
-            showToast(`Inspecting ${file.name}...`, "info");
-            const preview = await FitFlowAPI.previewPipeline({
-                filename: file.name,
-                csv_content: text,
-                max_preview_rows: 10
-            });
-
-            AppState.pipeline.previewData = preview;
-            renderPipelinePreview(preview);
-            showToast(`Dataset loaded: ${preview.total_rows} rows detected.`, "success");
-        } catch (err) {
-            console.error("Preview error:", err);
-            showToast(err.message || "Failed to inspect CSV file.", "error");
-            clearSelectedFile();
-        }
-    };
-
-    reader.onerror = () => {
-        showToast("Failed to read CSV file content from disk.", "error");
-        clearSelectedFile();
-    };
-
-    reader.readAsText(file, "UTF-8");
+        AppState.pipeline.previewData = preview;
+        renderPipelinePreview(preview);
+        showToast(`Dataset loaded: ${preview.total_rows} rows detected.`, "success");
+    } catch (err) {
+        console.error("Preview error:", err);
+        const fallbackMsg = err && err.status === 413
+            ? "Maximum CSV file size: 3.5 MB (3,500,000 bytes)."
+            : "Failed to inspect CSV file.";
+        const msg = formatApiErrorMessage(err, fallbackMsg, true);
+        showToast(msg, "error", 6000);
+        // Retain selected file & any existing mapping UI cleanly after failed requests
+    } finally {
+        if (dropzone) dropzone.classList.remove("uploading");
+    }
 }
 
 /**
@@ -2044,7 +2160,6 @@ async function handleFileSelect(event) {
  */
 function clearSelectedFile() {
     AppState.pipeline.selectedFile = null;
-    AppState.pipeline.csvText = "";
     AppState.pipeline.previewData = null;
 
     const fileInput = document.getElementById("csvFileInput");
@@ -2197,8 +2312,17 @@ async function executeImportPipeline() {
         return;
     }
 
-    if (!AppState.pipeline.csvText) {
-        showToast("No dataset loaded for import.", "error");
+    if (!AppState.pipeline.selectedFile) {
+        showToast("No CSV file selected for import.", "error");
+        return;
+    }
+
+    if (AppState.pipeline.selectedFile.size > MAX_CSV_UPLOAD_BYTES) {
+        showToast(
+            `Maximum CSV file size: 3.5 MB (${MAX_CSV_UPLOAD_BYTES.toLocaleString()} bytes).`,
+            "error",
+            6000
+        );
         return;
     }
 
@@ -2241,14 +2365,11 @@ async function executeImportPipeline() {
     if (btnText) btnText.textContent = "Executing ETL Ingestion...";
 
     try {
-        const payload = {
-            filename: AppState.pipeline.selectedFile ? AppState.pipeline.selectedFile.name : "fitness_data.csv",
-            csv_content: AppState.pipeline.csvText,
-            column_mapping: columnMapping,
-            duplicate_policy: duplicatePolicy
-        };
-
-        const result = await FitFlowAPI.importPipeline(payload);
+        const result = await FitFlowAPI.importPipeline(AppState.pipeline.selectedFile, {
+            filename: AppState.pipeline.selectedFile.name || "fitness_data.csv",
+            columnMapping,
+            duplicatePolicy
+        });
 
         if (result.status === "completed") {
             showToast(`Pipeline Completed! ${result.successful_rows} rows imported successfully.`, "success");
@@ -2269,7 +2390,10 @@ async function executeImportPipeline() {
 
     } catch (err) {
         console.error("Import error:", err);
-        showToast(err.message || "Failed to execute pipeline import.", "error");
+        const fallbackMsg = err && err.status === 413
+            ? "Maximum CSV file size: 3.5 MB (3,500,000 bytes)."
+            : "Failed to execute pipeline import.";
+        showToast(formatApiErrorMessage(err, fallbackMsg, true), "error", 6000);
     } finally {
         if (btn) btn.disabled = false;
         if (btnText) btnText.textContent = "Execute Import Pipeline";
@@ -2510,8 +2634,11 @@ async function loadSchedulerStatus() {
         const toggle = document.getElementById("schedToggle");
         const intervalSelect = document.getElementById("schedIntervalSelect");
         const activeBadge = document.getElementById("schedActiveBadge");
+        const jobStateBadge = document.getElementById("schedJobStateBadge");
         const nextRunEl = document.getElementById("schedNextRunTime");
         const lastRunEl = document.getElementById("schedLastRunTime");
+        const lastErrorRow = document.getElementById("schedLastErrorRow");
+        const lastErrorMsg = document.getElementById("schedLastErrorMsg");
         const sysMsgEl = document.getElementById("schedSystemMsg");
 
         if (toggle) toggle.checked = Boolean(data.enabled);
@@ -2522,21 +2649,52 @@ async function loadSchedulerStatus() {
         if (activeBadge) {
             if (data.enabled) {
                 activeBadge.className = "table-badge badge-success";
-                activeBadge.textContent = "Active";
+                activeBadge.textContent = data.execution_mode === "vercel_schedule" ? "Vercel Cron" : "Active";
             } else {
                 activeBadge.className = "table-badge badge-neutral";
                 activeBadge.textContent = "Disabled";
             }
         }
 
+        if (jobStateBadge) {
+            const state = String(data.job_state || (data.enabled ? "pending" : "disabled")).toLowerCase();
+            if (state === "completed") {
+                jobStateBadge.className = "table-badge badge-success";
+                jobStateBadge.textContent = "Completed";
+            } else if (state === "running") {
+                jobStateBadge.className = "table-badge badge-primary";
+                jobStateBadge.textContent = "Running";
+            } else if (state === "failed") {
+                jobStateBadge.className = "table-badge badge-critical";
+                jobStateBadge.textContent = "Failed";
+            } else if (state === "pending") {
+                jobStateBadge.className = "table-badge badge-warning";
+                jobStateBadge.textContent = "Pending";
+            } else {
+                jobStateBadge.className = "table-badge badge-neutral";
+                jobStateBadge.textContent = "Disabled";
+            }
+        }
+
         if (nextRunEl) {
-            nextRunEl.textContent = data.next_run_at ? new Date(data.next_run_at).toLocaleString() : "None";
+            nextRunEl.textContent = data.next_run_at
+                ? `${new Date(data.next_run_at).toLocaleString()} (approx.)`
+                : "None";
         }
         if (lastRunEl) {
             lastRunEl.textContent = data.last_run_at ? new Date(data.last_run_at).toLocaleString() : "Never";
         }
+        if (lastErrorRow && lastErrorMsg) {
+            if (data.last_error) {
+                lastErrorMsg.textContent = data.last_error;
+                lastErrorRow.style.display = "block";
+            } else {
+                lastErrorMsg.textContent = "";
+                lastErrorRow.style.display = "none";
+            }
+        }
         if (sysMsgEl) {
-            sysMsgEl.textContent = data.system_message || (data.scheduler_active ? "In-process worker running" : "Worker idle");
+            sysMsgEl.textContent = data.system_message || (data.scheduler_active ? "Local background worker running" : "Vercel external schedule mode");
         }
     } catch (err) {
         console.error("Error loading scheduler status:", err);
@@ -2587,7 +2745,7 @@ async function saveSchedulerConfig() {
         await loadSchedulerStatus();
     } catch (err) {
         console.error("Error updating scheduler:", err);
-        showToast(err.message || "Failed to update scheduler.", "error");
+        showToast(formatApiErrorMessage(err, "Failed to update scheduler.", true), "error", 6000);
     } finally {
         if (btn) btn.disabled = false;
     }
@@ -2622,7 +2780,7 @@ async function triggerManualPipelineRun() {
         ]);
     } catch (err) {
         console.error("Error running manual pipeline:", err);
-        showToast(err.message || "Pipeline execution failed.", "error");
+        showToast(formatApiErrorMessage(err, "Pipeline execution failed.", true), "error", 6000);
     } finally {
         AppState.monitoring.isExecuting = false;
         if (btn) btn.disabled = false;
@@ -2823,30 +2981,30 @@ async function loadPipelineMonitoring() {
 const ARCH_COMPONENTS = {
     "ui-dashboard": {
         title: "Frontend UI Dashboard (HTML5, CSS3, Vanilla JavaScript)",
-        layer: "Client Presentation Tier (Port 3000)",
+        layer: "Client Presentation Tier (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 1, 2, 3)",
-        files: "index.html, script.js, style.css",
+        files: "static/index.html, static/script.js, static/style.css",
         endpoints: "Consumes all /auth, /fitness, /analytics, /goals, /achievements, /pipeline APIs",
         description: "Zero-framework, high-performance vanilla JavaScript UI. Renders dynamic activity charts via Chart.js, handles date switching, inputs daily records, displays consistency streaks, and manages mobile-responsive layouts."
     },
     "api-client": {
         title: "Centralized FitFlowAPI Service Module",
-        layer: "Client HTTP Layer",
+        layer: "Client HTTP Layer (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 2 & 5)",
-        files: "api.js",
-        endpoints: "HTTP Fetch Wrapper with credentials: 'include'",
-        description: "Encapsulates all RESTful communication with port auto-probing (8001 -> 8000 -> 8002), automatic HttpOnly cookie transmission, timeout cancellation (AbortController), and structured error translation."
+        files: "static/api.js",
+        endpoints: "Relative same-origin Fetch wrapper with credentials: 'include'",
+        description: "Encapsulates all RESTful communication over relative same-origin API paths with automatic HttpOnly cookie transmission, extended cold-start timeouts (AbortController), slow wake-up status callbacks, and structured error translation."
     },
     "csv-upload-ui": {
         title: "CSV Ingestion & Column Mapping UI",
         layer: "Client Pipeline Tier",
         status: "implemented",
-        statusText: "Implemented (Phase 4)",
-        files: "index.html (#pipelineSection), script.js",
+        statusText: "Implemented (Phase 4C)",
+        files: "index.html (#pipelineSection), api.js, script.js",
         endpoints: "POST /pipeline/preview, POST /pipeline/import",
-        description: "Provides drag-and-drop file ingestion with client-side FileReader preview, column header detection, automatic destination field mapping, duplicate policy toggles ('skip' vs 'upsert'), and error CSV export."
+        description: "Provides drag-and-drop file ingestion using raw multipart/form-data File uploads (up to 3.5 MB / 3,500,000 bytes), column header detection, automatic destination field mapping, duplicate policy toggles ('skip' vs 'upsert'), and error CSV export."
     },
     "monitoring-ui": {
         title: "Data Quality & Pipeline Monitoring Dashboard",
@@ -2859,7 +3017,7 @@ const ARCH_COMPONENTS = {
     },
     "auth-service": {
         title: "Authentication & Session Management Service",
-        layer: "FastAPI Backend Tier (Port 8001)",
+        layer: "FastAPI Backend Tier (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 2)",
         files: "main.py (lines 80-103, 228-360, 440-520)",
@@ -2868,7 +3026,7 @@ const ARCH_COMPONENTS = {
     },
     "analytics-engine": {
         title: "Fitness CRUD & Advanced Analytics Engine",
-        layer: "FastAPI Backend Tier (Port 8001)",
+        layer: "FastAPI Backend Tier (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 1, 2, 3)",
         files: "main.py (lines 530-1080)",
@@ -2877,7 +3035,7 @@ const ARCH_COMPONENTS = {
     },
     "etl-pipeline": {
         title: "4-Stage Transactional ETL Pipeline",
-        layer: "FastAPI Backend Tier (Port 8001)",
+        layer: "FastAPI Backend Tier (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 4)",
         files: "main.py (lines 1300-1750)",
@@ -2886,7 +3044,7 @@ const ARCH_COMPONENTS = {
     },
     "quality-engine": {
         title: "Four-Pillar Data Quality Scoring Engine",
-        layer: "FastAPI Backend Tier (Port 8001)",
+        layer: "FastAPI Backend Tier (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 5)",
         files: "main.py (calculate_data_quality, execute_automated_etl)",
@@ -2895,7 +3053,7 @@ const ARCH_COMPONENTS = {
     },
     "anomaly-engine": {
         title: "Explainable Anomaly Detection Engine",
-        layer: "FastAPI Backend Tier (Port 8001)",
+        layer: "FastAPI Backend Tier (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 5)",
         files: "main.py (detect_anomalies_for_records)",
@@ -2903,17 +3061,17 @@ const ARCH_COMPONENTS = {
         description: "Monitors steps, calories, protein, and water. Employs physiological domain boundaries for small datasets (N < 5) and statistical Z-score (|Z| >= 2.5) / IQR fences for historical datasets (N >= 5). Explains reasons without destructive modifications."
     },
     "scheduler-service": {
-        title: "In-Process Asynchronous Background Scheduler",
-        layer: "FastAPI Backend Tier (Port 8001)",
+        title: "Vercel & Durable Automated ETL Scheduler",
+        layer: "FastAPI Backend Tier + Vercel Schedules",
         status: "implemented",
-        statusText: "Implemented (Phase 5)",
-        files: "main.py (scheduler_background_loop, start_scheduler_service)",
-        endpoints: "GET /scheduler/status, POST /scheduler/config",
-        description: "Asynchronous task loop in FastAPI checking scheduler_config every 10 seconds. Executes automated ETL when current time >= next_run_at with singleton guard to prevent duplicate scheduler loops during hot reloads."
+        statusText: "Implemented (Phase 4B-2)",
+        files: "main.py (trigger_vercel_scheduler_tick, _process_due_scheduler_jobs), vercel.json",
+        endpoints: "POST /internal/scheduler/tick, GET /scheduler/status, POST /scheduler/config",
+        description: "In production on Vercel, a 15-minute protected schedule posts to /internal/scheduler/tick with CRON_SECRET and CloudEvents validation, claiming due user intervals (15m..24h) durably in Turso with leases, retries, and approximate execution timing due to Vercel Hobby jitter. Local dev preserves the background worker."
     },
     "monitoring-telemetry": {
         title: "Pipeline Execution Telemetry & Audit Service",
-        layer: "FastAPI Backend Tier (Port 8001)",
+        layer: "FastAPI Backend Tier (Same Origin)",
         status: "implemented",
         statusText: "Implemented (Phase 4 & 5)",
         files: "main.py (lines 1730-1877, 2400-2550)",

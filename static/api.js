@@ -1,54 +1,104 @@
 /**
- * FitFlow - Centralized API Service Module
- * Phase 2: Session-based Authentication & User-Specific Fitness Analytics
- * Handles all network requests to the FastAPI backend with health checking,
- * credentials management (cookies), unified error handling, and timeout safeguards.
+ * FitFlow - Centralized Same-Origin API Service Module
+ * Handles all network requests to the FastAPI backend using relative same-origin
+ * paths, HttpOnly session cookie credentials, cold-start wake-up notifications,
+ * and structured error reporting.
  */
 
 const FitFlowAPI = (function () {
-    // Default candidate ports to probe if connection fails (8001 is default for Phase 2)
-    const CANDIDATE_PORTS = [8001, 8000, 8002];
-    
-    // Stored base URL or default to port 8001
-    let activeBaseUrl = localStorage.getItem("fitflow_api_url") || "http://127.0.0.1:8001";
+    const HEALTH_TIMEOUT_MS = 85000;
+    const REQUEST_TIMEOUT_MS = 85000;
+    const SLOW_WAKEUP_DELAY_MS = 4000;
+
     let isConnected = false;
     let lastCheckedTime = null;
+    let slowWakeupHandler = null;
+    let lastRequestWasSlow = false;
+
+    // Clear any stale localhost API override saved in browser storage by older local builds
+    function clearLegacyStoredBaseUrl() {
+        try {
+            localStorage.removeItem("fitflow_api_url");
+        } catch (_) { }
+    }
+
+    clearLegacyStoredBaseUrl();
 
     /**
-     * Get the active backend URL
+     * Get the active same-origin base URL for display purposes
      */
     function getBaseUrl() {
-        return activeBaseUrl;
+        clearLegacyStoredBaseUrl();
+        if (typeof window !== "undefined" && window.location && window.location.origin) {
+            return window.location.origin;
+        }
+        return "";
     }
 
     /**
-     * Set a new base URL and save to localStorage
+     * Preserved no-op compatibility hook; always enforces same-origin routing
      */
-    function setBaseUrl(newUrl) {
-        if (!newUrl) return;
-        activeBaseUrl = newUrl.replace(/\/+$/, ""); // trim trailing slash
-        localStorage.setItem("fitflow_api_url", activeBaseUrl);
+    function setBaseUrl() {
+        clearLegacyStoredBaseUrl();
     }
 
     /**
-     * Internal fetch helper with credentials, timeout, and structured error reporting
+     * Register a callback invoked when any API request exceeds SLOW_WAKEUP_DELAY_MS
      */
-    async function request(endpoint, options = {}, timeoutMs = 8000) {
+    function setSlowWakeupHandler(handler) {
+        slowWakeupHandler = typeof handler === "function" ? handler : null;
+    }
+
+    /**
+     * Internal fetch helper using relative same-origin paths, credentials,
+     * cold-start-tolerant timeout, and slow wake-up detection.
+     * Never automatically retries write operations.
+     */
+    async function request(endpoint, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        let slowNotified = false;
+        lastRequestWasSlow = false;
+        const slowTimerId = setTimeout(() => {
+            slowNotified = true;
+            lastRequestWasSlow = true;
+            if (slowWakeupHandler) {
+                try {
+                    slowWakeupHandler({
+                        active: true,
+                        endpoint,
+                        isHealth: endpoint === "/health",
+                        elapsedMs: SLOW_WAKEUP_DELAY_MS
+                    });
+                } catch (_) { }
+            }
+        }, SLOW_WAKEUP_DELAY_MS);
 
         try {
-            const url = `${activeBaseUrl}${endpoint}`;
-            const response = await fetch(url, {
+            const targetPath = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+            const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+            const requestHeaders = { ...(options.headers || {}) };
+            if (!isFormData && !requestHeaders["Content-Type"]) {
+                requestHeaders["Content-Type"] = "application/json";
+            }
+            const response = await fetch(targetPath, {
                 ...options,
                 credentials: "include", // Essential for HttpOnly session cookie handling
                 signal: controller.signal,
-                headers: {
-                    "Content-Type": "application/json",
-                    ...(options.headers || {})
-                }
+                headers: requestHeaders
             });
             clearTimeout(timeoutId);
+            clearTimeout(slowTimerId);
+            if (slowNotified && slowWakeupHandler) {
+                try {
+                    slowWakeupHandler({
+                        active: false,
+                        ok: response.ok,
+                        endpoint,
+                        isHealth: endpoint === "/health"
+                    });
+                } catch (_) { }
+            }
 
             if (!response.ok) {
                 let errorMsg = `HTTP Error ${response.status}: ${response.statusText}`;
@@ -60,17 +110,20 @@ const FitFlowAPI = (function () {
                         if (typeof errBody.detail === "string") {
                             errorMsg = errBody.detail;
                         } else if (Array.isArray(errBody.detail)) {
-                            // Pydantic validation error list
                             errorMsg = errBody.detail.map(e => e.msg || JSON.stringify(e)).join(", ");
                         } else if (errBody.message) {
                             errorMsg = errBody.message;
                         }
                     }
-                } catch (_) {}
+                } catch (_) { }
 
                 const err = new Error(errorMsg);
                 err.status = response.status;
                 err.detail = detailObj;
+                err.wasSlow = slowNotified;
+                if (response.status === 502 || response.status === 503 || response.status === 504) {
+                    err.isTransientServerError = true;
+                }
                 throw err;
             }
 
@@ -79,61 +132,65 @@ const FitFlowAPI = (function () {
             return await response.json();
         } catch (err) {
             clearTimeout(timeoutId);
-            if (err.name === "AbortError") {
-                const timeoutErr = new Error(`Request to ${endpoint} timed out after ${timeoutMs / 1000}s`);
+            clearTimeout(slowTimerId);
+            if (slowNotified && slowWakeupHandler) {
+                try {
+                    slowWakeupHandler({
+                        active: false,
+                        ok: false,
+                        endpoint,
+                        isHealth: endpoint === "/health"
+                    });
+                } catch (_) { }
+            }
+            if (err && err.name === "AbortError") {
+                isConnected = false;
+                const timeoutErr = new Error(
+                    `Request to ${endpoint} timed out after ${Math.round(timeoutMs / 1000)}s. The server may still be waking up.`
+                );
                 timeoutErr.status = 408;
+                timeoutErr.isTimeout = true;
+                timeoutErr.wasSlow = slowNotified;
                 throw timeoutErr;
+            }
+            if (err && err.status === undefined) {
+                isConnected = false;
+                err.isNetworkError = true;
+                err.wasSlow = slowNotified;
             }
             throw err;
         }
     }
 
     /**
-     * Check backend health. If configured port fails, probes candidate ports automatically.
+     * Check same-origin backend health with cold-start timeout tolerance.
      */
     async function checkHealth() {
-        // Try activeBaseUrl first
         try {
-            const data = await request("/health", { method: "GET" }, 2500);
+            const data = await request("/health", { method: "GET" }, HEALTH_TIMEOUT_MS);
             if (data && data.status === "healthy") {
                 isConnected = true;
-                return { ok: true, url: activeBaseUrl, data };
+                return { ok: true, url: getBaseUrl(), data, wasSlow: lastRequestWasSlow };
             }
+            isConnected = false;
+            return {
+                ok: false,
+                url: getBaseUrl(),
+                error: "Server responded unexpectedly during health check."
+            };
         } catch (e) {
-            console.warn(`Health check failed on ${activeBaseUrl}:`, e.message);
+            console.warn("Health check failed:", e.message);
+            isConnected = false;
+            return {
+                ok: false,
+                url: getBaseUrl(),
+                wasSlow: lastRequestWasSlow,
+                isTimeout: Boolean(e.isTimeout),
+                isNetworkError: Boolean(e.isNetworkError),
+                isTransientServerError: Boolean(e.isTransientServerError),
+                error: e.message || "Could not connect to the FitFlow server."
+            };
         }
-
-        // Try probing candidate ports on 127.0.0.1
-        for (const port of CANDIDATE_PORTS) {
-            const probeUrl = `http://127.0.0.1:${port}`;
-            if (probeUrl === activeBaseUrl) continue;
-
-            try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 1500);
-                const resp = await fetch(`${probeUrl}/health`, { signal: controller.signal });
-                clearTimeout(timeoutId);
-
-                if (resp.ok) {
-                    const d = await resp.json();
-                    if (d && d.status === "healthy") {
-                        console.info(`Auto-detected FitFlow backend at ${probeUrl}`);
-                        setBaseUrl(probeUrl);
-                        isConnected = true;
-                        return { ok: true, url: probeUrl, data: d };
-                    }
-                }
-            } catch (_) {
-                // port not responding, continue probe
-            }
-        }
-
-        isConnected = false;
-        return {
-            ok: false,
-            url: activeBaseUrl,
-            error: `Could not connect to FastAPI backend at ${activeBaseUrl}. Please ensure server is running.`
-        };
     }
 
     // -------------------------------------------------------------------------
@@ -281,24 +338,35 @@ const FitFlowAPI = (function () {
     // -------------------------------------------------------------------------
 
     /**
-     * Upload CSV text and receive structural preview, column auto-mapping, and validation diagnostics
-     * payload: { filename, csv_content, max_preview_rows }
+     * Upload raw CSV File via multipart/form-data and receive structural preview and auto-mapping
+     * file: Browser File/Blob object; options: { filename, maxPreviewRows }
      */
-    async function previewPipeline(payload) {
+    async function previewPipeline(file, options = {}) {
+        const formData = new FormData();
+        const filename = options.filename || (file && file.name) || "fitness_data.csv";
+        formData.append("file", file, filename);
+        formData.append("filename", filename);
+        formData.append("max_preview_rows", String(options.maxPreviewRows || 10));
         return await request("/pipeline/preview", {
             method: "POST",
-            body: JSON.stringify(payload)
+            body: formData
         });
     }
 
     /**
-     * Execute full ETL pipeline import with custom mapping and duplicate policy
-     * payload: { filename, csv_content, column_mapping, duplicate_policy }
+     * Execute full ETL pipeline import via multipart/form-data without JSON-escaping CSV content
+     * file: Browser File/Blob object; options: { filename, columnMapping, duplicatePolicy }
      */
-    async function importPipeline(payload) {
+    async function importPipeline(file, options = {}) {
+        const formData = new FormData();
+        const filename = options.filename || (file && file.name) || "fitness_data.csv";
+        formData.append("file", file, filename);
+        formData.append("filename", filename);
+        formData.append("column_mapping", JSON.stringify(options.columnMapping || {}));
+        formData.append("duplicate_policy", options.duplicatePolicy || "skip");
         return await request("/pipeline/import", {
             method: "POST",
-            body: JSON.stringify(payload)
+            body: formData
         });
     }
 
@@ -330,10 +398,10 @@ const FitFlowAPI = (function () {
     }
 
     /**
-     * Returns full download URL for pipeline run errors CSV
+     * Returns relative same-origin download URL for pipeline run errors CSV
      */
     function getPipelineErrorsDownloadUrl(runId) {
-        return `${activeBaseUrl}/pipeline/runs/${encodeURIComponent(runId)}/errors/download`;
+        return `/pipeline/runs/${encodeURIComponent(runId)}/errors/download`;
     }
 
     /**
@@ -392,6 +460,7 @@ const FitFlowAPI = (function () {
     return {
         getBaseUrl,
         setBaseUrl,
+        setSlowWakeupHandler,
         checkHealth,
         register,
         login,

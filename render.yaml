@@ -1,0 +1,28 @@
+# Render Blueprint for FitFlow (Single-Origin FastAPI + Static Frontend + Turso)
+# Limitations on Render Free:
+# - Services spin down after inactivity; cold starts may take ~50-60s.
+# - Exactly 1 Uvicorn worker (--workers 1) is required so the in-process
+#   scheduler does not duplicate across processes.
+# - The in-process scheduler pauses whenever the Free web service is asleep.
+
+services:
+  - type: web
+    name: fitflow
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: SECRET_KEY
+        sync: false

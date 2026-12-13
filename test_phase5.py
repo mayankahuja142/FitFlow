@@ -23,26 +23,26 @@ import main
 
 @pytest.fixture(scope="module", autouse=True)
 def isolated_test_database():
-    """Use isolated DB copy so live data is never affected."""
-    backup_path = os.path.join(CURRENT_DIR, "fitflow.db.phase5.bak")
-    if not os.path.exists(backup_path):
-        backup_path = os.path.join(CURRENT_DIR, "fitflow.db.phase4.bak")
-    if not os.path.exists(backup_path):
-        backup_path = os.path.join(CURRENT_DIR, "fitflow.db.phase2.bak")
+    """Use isolated temporary SQLite DB so local fitflow.db and remote Turso are never affected."""
     temp_dir = tempfile.mkdtemp()
     test_db_path = os.path.join(temp_dir, "test_p5.db")
-    if os.path.exists(backup_path):
-        shutil.copyfile(backup_path, test_db_path)
-    else:
-        import sqlite3
-        sqlite3.connect(test_db_path).close()
+    import sqlite3
+    sqlite3.connect(test_db_path).close()
 
+    prev_url = os.environ.pop("TURSO_DATABASE_URL", None)
+    prev_token = os.environ.pop("TURSO_AUTH_TOKEN", None)
     original_db = main.DB_NAME
     main.DB_NAME = test_db_path
     main.init_and_migrate_database()
-    yield test_db_path
-    main.DB_NAME = original_db
-    shutil.rmtree(temp_dir, ignore_errors=True)
+    try:
+        yield test_db_path
+    finally:
+        main.DB_NAME = original_db
+        if prev_url is not None:
+            os.environ["TURSO_DATABASE_URL"] = prev_url
+        if prev_token is not None:
+            os.environ["TURSO_AUTH_TOKEN"] = prev_token
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 @pytest.fixture(scope="module")
@@ -422,3 +422,50 @@ def test_phase5_regression_existing_features(client):
     pipe_res = client.get("/pipeline/runs")
     assert pipe_res.status_code == 200
     assert isinstance(pipe_res.json(), list)
+
+
+def test_non_finite_metrics_rejected_cleanly_across_api_and_etl(client):
+    """Non-finite floats fail 422 on JSON endpoints and become invalid row counts in automated ETL."""
+    import json as _json
+
+    register_and_login(client, "Finite Guard User", "finite_p5@example.com")
+
+    bad_fit = client.post(
+        "/fitness",
+        content=_json.dumps({
+            "record_date": "2026-10-01",
+            "steps": 5000,
+            "calories": 2000,
+            "protein": float("nan"),
+            "water": 2000,
+        }, allow_nan=True),
+        headers={"Content-Type": "application/json"},
+    )
+    assert bad_fit.status_code == 422
+
+    bad_goal = client.put(
+        "/goals",
+        content=_json.dumps({
+            "steps_goal": 10000,
+            "calories_goal": 2500,
+            "protein_goal": float("inf"),
+            "water_goal": 3000,
+        }, allow_nan=True),
+        headers={"Content-Type": "application/json"},
+    )
+    assert bad_goal.status_code == 422
+
+    etl_res = client.post(
+        "/pipeline/execute",
+        content=_json.dumps({
+            "trigger_type": "manual",
+            "records": [
+                {"record_date": "2026-10-02", "steps": 6000, "calories": 2100, "protein": 110.0, "water": 2400},
+                {"record_date": "2026-10-03", "steps": float("inf"), "calories": 2000, "protein": 100.0, "water": 2000},
+                {"record_date": "2026-10-04", "steps": 5000, "calories": 2000, "protein": float("nan"), "water": 2000},
+            ],
+        }, allow_nan=True),
+        headers={"Content-Type": "application/json"},
+    )
+    assert etl_res.status_code == 200
+    assert etl_res.json()["records_examined"] >= 1

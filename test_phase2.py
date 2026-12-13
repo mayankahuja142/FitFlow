@@ -20,6 +20,7 @@ Validates all 14 required test scenarios from the project specification:
 from datetime import date
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 
@@ -36,30 +37,58 @@ import main
 @pytest.fixture(scope="module", autouse=True)
 def isolated_test_database():
     """
-    Creates an isolated copy of the Phase 1 backup database for tests,
-    runs the migration, and ensures tests are 100% idempotent and non-destructive.
+    Creates an isolated synthetic Phase 1 SQLite database in a temporary directory,
+    runs the Phase 2-5 migration, and restores env/DB_NAME on teardown.
+    Never reads, copies, or modifies the local fitflow.db or remote Turso DB.
     """
-    backup_path = os.path.join(CURRENT_DIR, "fitflow.db.phase1.bak")
     temp_dir = tempfile.mkdtemp()
     test_db_path = os.path.join(temp_dir, "test_fitflow.db")
 
-    if os.path.exists(backup_path):
-        shutil.copyfile(backup_path, test_db_path)
-    else:
-        shutil.copyfile(main.DB_NAME, test_db_path)
+    # Seed synthetic Phase 1 table (without user_id) and legacy records to verify migration
+    seed_conn = sqlite3.connect(test_db_path)
+    try:
+        seed_conn.execute("""
+            CREATE TABLE fitness_records (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                record_date TEXT NOT NULL UNIQUE,
+                steps INTEGER NOT NULL DEFAULT 0,
+                calories INTEGER NOT NULL DEFAULT 0,
+                protein REAL NOT NULL DEFAULT 0,
+                water INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+        seed_conn.executemany(
+            """
+            INSERT INTO fitness_records (id, record_date, steps, calories, protein, water)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            [
+                (1, "2026-10-20", 8500, 2200, 95.0, 2500),
+                (12, "2026-10-25", 10200, 2450, 110.0, 2900),
+                (17, "2026-10-28", 7400, 1950, 82.5, 2100),
+            ],
+        )
+        seed_conn.commit()
+    finally:
+        seed_conn.close()
 
-    # Point main to use the test database
+    prev_url = os.environ.pop("TURSO_DATABASE_URL", None)
+    prev_token = os.environ.pop("TURSO_AUTH_TOKEN", None)
     original_db = main.DB_NAME
     main.DB_NAME = test_db_path
 
     # Run initialization and migration on test DB
     main.init_and_migrate_database()
 
-    yield test_db_path
-
-    # Teardown
-    main.DB_NAME = original_db
-    shutil.rmtree(temp_dir, ignore_errors=True)
+    try:
+        yield test_db_path
+    finally:
+        main.DB_NAME = original_db
+        if prev_url is not None:
+            os.environ["TURSO_DATABASE_URL"] = prev_url
+        if prev_token is not None:
+            os.environ["TURSO_AUTH_TOKEN"] = prev_token
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 @pytest.fixture(scope="module")
@@ -74,8 +103,8 @@ def client():
 
 def test_01_phase1_public_endpoints_operational(client):
     """Scenario 12: Verify that existing Phase 1 functionality remains operational."""
-    # GET /
-    res_home = client.get("/")
+    # GET /api/info (moved from / when same-origin frontend serving was added)
+    res_home = client.get("/api/info")
     assert res_home.status_code == 200
     assert res_home.json() == {
         "message": "Welcome to FitFlow Backend!",

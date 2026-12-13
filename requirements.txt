@@ -1,7 +1,8 @@
-
-fastapi
-uvicorn
-bcrypt
-email-validator
-pytest
-httpx
+fastapi==0.165.1
+python-multipart==0.0.34
+uvicorn==0.55.0
+bcrypt==5.1.0
+email-validator==2.4.0
+turso-serverless==0.1.0
+pytest==9.2.0
+httpx==0.29.0
